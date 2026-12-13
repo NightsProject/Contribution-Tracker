@@ -151,6 +151,10 @@
   grid-template-columns: minmax(200px, 320px) auto;
 }
 
+.project-leave-form {
+  margin-top: var(--space-4);
+}
+
 .project-form .form-actions {
   display: flex;
   justify-content: flex-start;

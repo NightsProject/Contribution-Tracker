@@ -24,6 +24,8 @@ owner-controlled join link.
   query, state-changing route, and private file response.
 - Do not show private projects or their membership in public directory,
   profile, or search results.
+- Allow removal and leaving through audited services that delete only the
+  membership row; financial rows stay.
 
 ## Resolved in this release
 
@@ -32,5 +34,14 @@ owner-controlled join link.
 - Invitations expire after 7 days. Only one pending invitation per project and
   invitee is allowed; a declined or expired invitation can be sent again.
 - Public opt-in creates a persistent `MEMBER` membership.
-- Memberships are not revocable in this release. Pending payments stay
-  reviewable until they are approved or rejected.
+- The owner can remove the co-owner or any member. A co-owner can remove
+  members. The owner cannot be removed.
+- A member or co-owner can leave. The owner cannot leave; archiving is the way
+  to stop a project.
+- Removing or leaving ends access to the project, its proof images, and its
+  receipts.
+- A removed member's past payments stay in the ledger. Pending payments stay
+  pending and the owner can still approve or reject them. The co-owner review
+  rule treats a removed submitter as a member.
+- A removed user can join again through a public opt-in or an active join
+  link; private projects can invite them again.

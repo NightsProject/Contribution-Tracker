@@ -109,8 +109,12 @@ balance never mixes with the shared pool.
 - The owner and co-owner post project expenses. An expense cannot exceed the
   available project balance. Expenses and approved payments can be reversed
   with a reason, and every change is audited.
+- The owner can remove the co-owner or any member; a co-owner can remove
+  members. Members and co-owners can leave. The owner cannot leave or be
+  removed. A removed member loses access, but their pending payments stay
+  reviewable.
 - The owner can archive a project. Archived projects are read-only and hidden
-  from discovery.
+  from discovery. The owner can unarchive them later.
 - New accounts get a unique username from their email address. Users can change
   it in **Account settings**. Usernames are used for invitations and public
   profiles; email addresses are never shown publicly.

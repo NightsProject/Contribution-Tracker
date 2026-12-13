@@ -141,12 +141,14 @@ Decision records:
 The first release resolved the earlier open questions as follows:
 
 1. A project needs only a name and a visibility choice. A project can be
-   archived by its owner; it cannot be deleted, so financial history stays.
+   archived and unarchived by its owner; it cannot be deleted, so financial
+   history stays.
 2. A project has one owner and at most one co-owner. The owner appoints and
    removes the co-owner from the members list.
-3. Membership is not revocable in this release. Invitations expire after 7
-   days and can be declined; only one invitation per project and user can be
-   pending.
+3. The owner can remove the co-owner or any member; a co-owner can remove
+   members. Members and co-owners can leave. The owner cannot be removed or
+   leave. Invitations expire after 7 days and can be declined; only one
+   invitation per project and user can be pending.
 4. Opting in to a public project creates a persistent `MEMBER` membership.
 5. Username invitations are valid for 7 days. They are not revocable in this
    release; a declined or expired invitation can be sent again.
@@ -169,6 +171,8 @@ The first release resolved the earlier open questions as follows:
 - Project directory, project creation, public profile, detail page, member
   list, invitation inbox, private join link, payment submission and review,
   proof access, expense posting and reversal, and per-project balance.
+- Member removal and leaving, project unarchive, and read-only enforcement for
+  archived projects, including reversal routes.
 - Project-scoped authorization on every page, mutation, proof, and receipt.
 - Tests for discovery, privacy, invitations, join links, self-review, the
   owner/co-owner review split, expense limits, and v1 shared-pool isolation.

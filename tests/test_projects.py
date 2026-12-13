@@ -431,3 +431,176 @@ def test_archived_project_is_read_only(client, test_db) -> None:
     page = client.get(f"/projects/{project_id}")
     assert page.status_code == 200
     assert "Submit a payment" not in page.text
+
+
+def test_owner_can_unarchive_and_archived_projects_refuse_reversals(client, test_db) -> None:
+    owner_id = create_user(test_db, email="owner@example.com", username="unarchive_owner")
+
+    sign_in(client, "owner@example.com")
+    project_id = create_project(client, name="Unarchive Project", visibility="PUBLIC")
+    submit_payment(client, project_id, "30.00")
+    contribution = latest_project_contribution(test_db, project_id)
+    approve_contribution_directly(test_db, contribution.id)
+
+    detail = project_detail(client, project_id)
+    client.post(f"/projects/{project_id}/archive", data={"csrf_token": get_csrf(detail)})
+    page = project_detail(client, project_id)
+    assert "Unarchive project" in page.text
+
+    blocked = client.post(
+        f"/projects/{project_id}/contributions/{contribution.id}/reverse",
+        data={"csrf_token": get_csrf(page), "reason": "Should not work"},
+    )
+    assert blocked.status_code == 303
+    with test_db() as db:
+        stored = db.get(ProjectContribution, contribution.id)
+        assert stored.status == ProjectContributionStatus.APPROVED
+
+    restored = client.post(
+        f"/projects/{project_id}/unarchive", data={"csrf_token": get_csrf(page)}
+    )
+    assert restored.status_code == 303
+    with test_db() as db:
+        project = db.get(Project, uuid.UUID(project_id))
+        assert project.status == ProjectStatus.ACTIVE
+    assert "Submit a payment" in project_detail(client, project_id).text
+    assert owner_id is not None
+
+
+def test_owner_removes_member_and_pending_payment_stays_reviewable(client, test_db) -> None:
+    create_user(test_db, email="owner@example.com", username="remove_owner")
+    member_id = create_user(test_db, email="member@example.com", username="remove_member")
+
+    sign_in(client, "owner@example.com")
+    project_id = create_project(client, name="Remove Member Project")
+    with test_db() as db:
+        member = ProjectMember(
+            project_id=uuid.UUID(project_id), user_id=member_id, role=ProjectRole.MEMBER
+        )
+        db.add(member)
+        db.commit()
+        member_row_id = str(member.id)
+
+    sign_in(client, "member@example.com")
+    submit_payment(client, project_id, "40.00")
+    contribution = latest_project_contribution(test_db, project_id)
+
+    sign_in(client, "owner@example.com")
+    detail = project_detail(client, project_id)
+    removed = client.post(
+        f"/projects/{project_id}/members/{member_row_id}/remove",
+        data={"csrf_token": get_csrf(detail)},
+    )
+    assert removed.status_code == 303
+    with test_db() as db:
+        assert db.get(ProjectMember, uuid.UUID(member_row_id)) is None
+
+    sign_in(client, "member@example.com")
+    assert client.get(f"/projects/{project_id}").status_code == 404
+
+    sign_in(client, "owner@example.com")
+    detail = project_detail(client, project_id)
+    approved = client.post(
+        f"/projects/{project_id}/contributions/{contribution.id}/approve",
+        data={"csrf_token": get_csrf(detail)},
+    )
+    assert approved.status_code == 303
+    with test_db() as db:
+        stored = db.get(ProjectContribution, contribution.id)
+        assert stored.status == ProjectContributionStatus.APPROVED
+
+
+def test_co_owner_can_remove_members_but_not_the_owner(client, test_db) -> None:
+    owner_id = create_user(test_db, email="owner@example.com", username="limit_owner")
+    co_owner_id = create_user(test_db, email="co@example.com", username="limit_co")
+    member_id = create_user(test_db, email="member@example.com", username="limit_member")
+
+    sign_in(client, "owner@example.com")
+    project_id = create_project(client, name="Role Limits Project")
+    with test_db() as db:
+        co_owner = ProjectMember(
+            project_id=uuid.UUID(project_id), user_id=co_owner_id, role=ProjectRole.CO_OWNER
+        )
+        member = ProjectMember(
+            project_id=uuid.UUID(project_id), user_id=member_id, role=ProjectRole.MEMBER
+        )
+        owner_member = db.scalar(
+            select(ProjectMember).where(
+                ProjectMember.project_id == uuid.UUID(project_id),
+                ProjectMember.user_id == owner_id,
+            )
+        )
+        db.add_all([co_owner, member])
+        db.commit()
+        co_owner_row_id = str(co_owner.id)
+        member_row_id = str(member.id)
+        owner_row_id = str(owner_member.id)
+
+    sign_in(client, "co@example.com")
+    detail = project_detail(client, project_id)
+    blocked = client.post(
+        f"/projects/{project_id}/members/{owner_row_id}/remove",
+        data={"csrf_token": get_csrf(detail)},
+    )
+    assert blocked.status_code == 303
+    with test_db() as db:
+        assert db.get(ProjectMember, uuid.UUID(owner_row_id)) is not None
+
+    detail = project_detail(client, project_id)
+    removed = client.post(
+        f"/projects/{project_id}/members/{member_row_id}/remove",
+        data={"csrf_token": get_csrf(detail)},
+    )
+    assert removed.status_code == 303
+    with test_db() as db:
+        assert db.get(ProjectMember, uuid.UUID(member_row_id)) is None
+
+    sign_in(client, "owner@example.com")
+    detail = project_detail(client, project_id)
+    self_remove = client.post(
+        f"/projects/{project_id}/members/{owner_row_id}/remove",
+        data={"csrf_token": get_csrf(detail)},
+    )
+    assert self_remove.status_code == 303
+    leave = client.post(
+        f"/projects/{project_id}/leave", data={"csrf_token": get_csrf(detail)}
+    )
+    assert leave.status_code == 303
+    with test_db() as db:
+        assert db.get(ProjectMember, uuid.UUID(owner_row_id)) is not None
+        assert db.get(ProjectMember, uuid.UUID(co_owner_row_id)) is not None
+
+
+def test_member_can_leave_a_private_project(client, test_db) -> None:
+    create_user(test_db, email="owner@example.com", username="leave_owner")
+    member_id = create_user(test_db, email="member@example.com", username="leave_member")
+
+    sign_in(client, "owner@example.com")
+    project_id = create_project(client, name="Leave Project")
+    with test_db() as db:
+        db.add(
+            ProjectMember(
+                project_id=uuid.UUID(project_id), user_id=member_id, role=ProjectRole.MEMBER
+            )
+        )
+        db.commit()
+
+    sign_in(client, "member@example.com")
+    detail = project_detail(client, project_id)
+    left = client.post(
+        f"/projects/{project_id}/leave", data={"csrf_token": get_csrf(detail)}
+    )
+    assert left.status_code == 303
+    assert left.headers["location"] == "/projects?message=You+left+the+project."
+    assert client.get(f"/projects/{project_id}").status_code == 404
+
+    with test_db() as db:
+        assert (
+            db.scalar(
+                select(ProjectMember).where(
+                    ProjectMember.project_id == uuid.UUID(project_id),
+                    ProjectMember.user_id == member_id,
+                )
+            )
+            is None
+        )
