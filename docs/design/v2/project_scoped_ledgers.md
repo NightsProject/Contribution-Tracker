@@ -24,10 +24,12 @@ existing v1 shared pool.
 - Preserve financial history with auditable review, posting, and reversal
   records. Do not silently edit or delete posted transactions.
 
-## Open questions
+## Resolved in this release
 
-- Whether the project ledger permits a negative balance or rejects expenses
-  that exceed available funds.
-- The project expense creation, approval, and reversal permissions.
-- Whether project payment instructions/QR configuration are project-specific.
-- Whether project recurring expenses are part of the initial v2 release.
+- Project expenses may not take the balance below zero.
+- The owner and co-owner post and reverse expenses.
+- Payment instructions are free text on the project; there is no project QR
+  upload.
+- Recurring project expenses are not part of this release.
+- Each project has its own `project_ledger_locks` row. Balance-changing
+  operations lock that row before reading the balance and writing the record.

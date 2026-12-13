@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/projects.css">{% endblock %}
+{% block content %}
+<div class="projects-layout">
+  <header class="page-header project-header">
+    <div>
+      <div class="project-heading-line">
+        <h1 class="page-title">{{ project.name }}</h1>
+        <span class="badge {{ 'badge-success' if project.status.value == 'ACTIVE' else 'badge-neutral' }}">{{ project.status.value.lower() }}</span>
+        <span class="badge badge-subtle">{{ project.visibility.value.lower() }}</span>
+      </div>
+      <p class="page-subtitle">
+        {% if project.description %}{{ project.description }}{% else %}No description yet.{% endif %}
+      </p>
+      <p class="project-row-meta">Owner <a href="/users/{{ owner.username }}" class="project-link">@{{ owner.username }}</a></p>
+    </div>
+    <div class="project-header-actions">
+      <a href="/projects" class="btn btn-ghost">All projects</a>
+      {% if is_owner and project.status.value == 'ACTIVE' %}
+      <form method="post" action="/projects/{{ project.id }}/archive" onsubmit="return confirm('Archive this project? It becomes read-only.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-ghost btn-sm">Archive project</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if success %}<div class="project-message project-message--success" role="status">{{ success }}</div>{% endif %}
+  {% if error %}<div class="project-message project-message--error" role="alert">{{ error }}</div>{% endif %}
+
+  <div class="project-stats">
+    <div class="stat-card">
+      <div class="stat-card-title">Available balance</div>
+      <div class="stat-card-value">₱{{ format_amount(balance.available_centavos) }}</div>
+      <div class="project-row-meta">Approved contributions minus posted expenses</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-title">Approved contributions</div>
+      <div class="stat-card-value">₱{{ format_amount(balance.approved_contributions_centavos) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-title">Posted expenses</div>
+      <div class="stat-card-value">₱{{ format_amount(balance.posted_expenses_centavos) }}</div>
+    </div>
+  </div>
+
+  {% if membership is none %}
+  <section class="card project-join-card">
+    <h2 class="project-section-title">Join this project</h2>
+    <p class="project-row-meta">This public project accepts any signed-in user. Joining lets you submit a payment for the owner to review.</p>
+    <form method="post" action="/projects/{{ project.id }}/join">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn btn-primary">Join project</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if project.payment_instructions and membership is not none %}
+  <section class="card">
+    <h2 class="project-section-title">Payment instructions</h2>
+    <p class="project-instructions">{{ project.payment_instructions }}</p>
+  </section>
+  {% endif %}
+
+  {% if membership is not none and project.status.value == 'ACTIVE' %}
+  <section class="card">
+    <h2 class="project-section-title">Submit a payment</h2>
+    <p class="project-row-meta">Your payment stays pending until {{ 'the owner or co-owner' if can_manage else 'the owner' }} reviews it. Pending payments do not change the balance.</p>
+    <form method="post" action="/projects/{{ project.id }}/contributions" enctype="multipart/form-data" class="project-form project-form--inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label for="amount" class="form-label">Amount (PHP)</label>
+        <input type="text" id="amount" name="amount" maxlength="32" required class="form-input" placeholder="0.00" inputmode="decimal">
+      </div>
+      <div class="form-group">
+        <label for="payment_reference" class="form-label">Payment reference</label>
+        <input type="text" id="payment_reference" name="payment_reference" maxlength="200" required class="form-input" placeholder="GCash / bank reference">
+      </div>
+      <div class="form-group">
+        <label for="payment_date" class="form-label">Payment date</label>
+        <input type="date" id="payment_date" name="payment_date" value="{{ today }}" max="{{ today }}" required class="form-input">
+      </div>
+      <div class="form-group">
+        <label for="proof" class="form-label">Proof <span class="form-hint">(optional, up to {{ max_upload_size }})</span></label>
+        <input type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp" class="form-input">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Submit for review</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if can_manage and pending_contributions %}
+  <section class="card">
+    <h2 class="project-section-title">Pending payments</h2>
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr><th>Date</th><th>Member</th><th>Amount</th><th>Reference</th><th>Proof</th><th>Review</th></tr>
+        </thead>
+        <tbody>
+          {% for contribution, submitter in pending_contributions %}
+          <tr>
+            <td>{{ contribution.payment_date.isoformat() }}</td>
+            <td>@{{ submitter.username }}</td>
+            <td>₱{{ format_amount(contribution.amount_centavos) }}</td>
+            <td>{{ contribution.payment_reference }}</td>
+            <td>{% if contribution.proof_file_key %}<a href="/projects/{{ project.id }}/contributions/{{ contribution.id }}/proof" class="project-link" target="_blank" rel="noopener">View</a>{% else %}—{% endif %}</td>
+            <td>
+              {% if contribution.user_id == user.id %}
+              <span class="project-row-meta">You cannot review your own payment.</span>
+              {% else %}
+              <div class="project-review-actions">
+                <form method="post" action="/projects/{{ project.id }}/contributions/{{ contribution.id }}/approve">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                </form>
+                <form method="post" action="/projects/{{ project.id }}/contributions/{{ contribution.id }}/reject" class="project-reject-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="text" name="reason" maxlength="1000" required class="form-input" placeholder="Reason for rejection">
+                  <button type="submit" class="btn btn-ghost btn-sm">Reject</button>
+                </form>
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2 class="project-section-title">Contribution history</h2>
+    {% if contributions %}
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr><th>Date</th><th>Member</th><th>Amount</th><th>Status</th><th>Reference</th><th>Proof</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          {% for contribution, submitter in contributions %}
+          <tr>
+            <td>{{ contribution.payment_date.isoformat() }}</td>
+            <td>{% if submitter.id == user.id %}You{% else %}@{{ submitter.username }}{% endif %}</td>
+            <td>₱{{ format_amount(contribution.amount_centavos) }}</td>
+            <td>
+              <span class="badge {{ 'badge-success' if contribution.status.value == 'APPROVED' else ('badge-neutral' if contribution.status.value in ['REJECTED', 'REVERSED'] else 'badge-subtle') }}">{{ contribution.status.value.lower() }}</span>
+            </td>
+            <td>{{ contribution.payment_reference }}</td>
+            <td>
+              {% if contribution.proof_file_key and (can_manage or contribution.user_id == user.id) %}
+              <a href="/projects/{{ project.id }}/contributions/{{ contribution.id }}/proof" class="project-link" target="_blank" rel="noopener">View</a>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if contribution.status.value == 'REJECTED' and contribution.rejection_reason %}{{ contribution.rejection_reason }}{% endif %}
+              {% if contribution.status.value == 'REVERSED' and contribution.reversal_reason %}Reversed: {{ contribution.reversal_reason }}{% endif %}
+              {% if can_manage and contribution.status.value == 'APPROVED' %}
+              <details class="project-details">
+                <summary>Reverse</summary>
+                <form method="post" action="/projects/{{ project.id }}/contributions/{{ contribution.id }}/reverse" class="project-reject-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="text" name="reason" maxlength="1000" required class="form-input" placeholder="Reason for reversal">
+                  <button type="submit" class="btn btn-ghost btn-sm">Confirm</button>
+                </form>
+              </details>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="project-empty">No payments yet.</p>
+    {% endif %}
+  </section>
+
+  {% if membership is not none %}
+  <section class="card">
+    <h2 class="project-section-title">Expenses</h2>
+    {% if can_manage and project.status.value == 'ACTIVE' %}
+    <form method="post" action="/projects/{{ project.id }}/expenses" enctype="multipart/form-data" class="project-form project-form--inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label for="expense_description" class="form-label">Description</label>
+        <input type="text" id="expense_description" name="description" maxlength="500" required class="form-input" placeholder="What was bought or paid for">
+      </div>
+      <div class="form-group">
+        <label for="expense_category" class="form-label">Category</label>
+        <input type="text" id="expense_category" name="category" maxlength="100" required class="form-input" placeholder="e.g. equipment">
+      </div>
+      <div class="form-group">
+        <label for="expense_amount" class="form-label">Amount (PHP)</label>
+        <input type="text" id="expense_amount" name="amount" maxlength="32" required class="form-input" placeholder="0.00" inputmode="decimal">
+      </div>
+      <div class="form-group">
+        <label for="expense_date" class="form-label">Expense date</label>
+        <input type="date" id="expense_date" name="expense_date" value="{{ today }}" max="{{ today }}" required class="form-input">
+      </div>
+      <div class="form-group">
+        <label for="receipt" class="form-label">Receipt <span class="form-hint">(optional)</span></label>
+        <input type="file" id="receipt" name="receipt" accept="image/jpeg,image/png,image/webp" class="form-input">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Post expense</button>
+      </div>
+    </form>
+    <p class="project-row-meta">An expense cannot be posted for more than the available balance.</p>
+    {% endif %}
+
+    {% if expenses %}
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          {% for expense, actor in expenses %}
+          <tr>
+            <td>{{ expense.expense_date.isoformat() }}</td>
+            <td>{{ expense.description }}</td>
+            <td>{{ expense.category }}</td>
+            <td>₱{{ format_amount(expense.amount_centavos) }}</td>
+            <td><span class="badge {{ 'badge-success' if expense.status.value == 'POSTED' else 'badge-neutral' }}">{{ expense.status.value.lower() }}</span></td>
+            <td>{% if expense.receipt_file_key %}<a href="/projects/{{ project.id }}/expenses/{{ expense.id }}/receipt" class="project-link" target="_blank" rel="noopener">View</a>{% else %}—{% endif %}</td>
+            <td>
+              {% if expense.status.value == 'REVERSED' and expense.reversal_reason %}Reversed: {{ expense.reversal_reason }}{% endif %}
+              {% if can_manage and expense.status.value == 'POSTED' %}
+              <details class="project-details">
+                <summary>Reverse</summary>
+                <form method="post" action="/projects/{{ project.id }}/expenses/{{ expense.id }}/reverse" class="project-reject-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="text" name="reason" maxlength="1000" required class="form-input" placeholder="Reason for reversal">
+                  <button type="submit" class="btn btn-ghost btn-sm">Confirm</button>
+                </form>
+              </details>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="project-empty">No expenses yet.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2 class="project-section-title">Members</h2>
+    <div class="project-list">
+      {% for member, member_user in members %}
+      <div class="project-row">
+        <div>
+          <a href="/users/{{ member_user.username }}" class="project-row-name">@{{ member_user.username }}</a>
+          <div class="project-row-meta">{{ member_user.full_name }}</div>
+        </div>
+        <div class="project-row-actions">
+          <span class="badge {{ 'badge-success' if member.role.value == 'OWNER' else 'badge-subtle' }}">{{ member.role.value.replace('_', ' ').lower() }}</span>
+          {% if is_owner and member.role.value != 'OWNER' and project.status.value == 'ACTIVE' %}
+          <form method="post" action="/projects/{{ project.id }}/members/{{ member.id }}/co-owner">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm">{{ 'Remove co-owner' if member.role.value == 'CO_OWNER' else 'Make co-owner' }}</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if can_manage and project.visibility.value == 'PRIVATE' and project.status.value == 'ACTIVE' %}
+    <form method="post" action="/projects/{{ project.id }}/invitations" class="project-form project-form--inline project-invite-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label for="invite_username" class="form-label">Invite by username</label>
+        <input type="text" id="invite_username" name="username" maxlength="30" required class="form-input" placeholder="username">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Send invitation</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+
+  {% if is_owner and project.visibility.value == 'PRIVATE' and project.status.value == 'ACTIVE' %}
+  <section class="card">
+    <h2 class="project-section-title">Private join link</h2>
+    <p class="project-row-meta">Anyone signed in who opens an active link joins this project directly. The link never expires, so turn it off when you no longer want new members.</p>
+
+    {% if new_join_link %}
+    <div class="project-link-box">
+      <p class="form-label">New link — copy it now, it is only shown once</p>
+      <code class="project-join-url">{{ new_join_link }}</code>
+    </div>
+    {% endif %}
+
+    <div class="project-row-actions project-row-actions--start">
+      <form method="post" action="/projects/{{ project.id }}/join-link">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-primary btn-sm">{{ 'Replace link' if join_link else 'Create link' }}</button>
+      </form>
+      {% if join_link %}
+      <form method="post" action="/projects/{{ project.id }}/join-link/state">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="{{ 'deactivate' if join_link.is_active else 'activate' }}">
+        <button type="submit" class="btn btn-ghost btn-sm">{{ 'Turn off link' if join_link.is_active else 'Turn on link' }}</button>
+      </form>
+      <span class="badge {{ 'badge-success' if join_link.is_active else 'badge-neutral' }}">{{ 'active' if join_link.is_active else 'inactive' }}</span>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

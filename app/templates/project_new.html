@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}New project · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/projects.css">{% endblock %}
+{% block content %}
+<div class="projects-layout projects-layout--narrow">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">New project</h1>
+      <p class="page-subtitle">You become the owner. Public projects are open to any signed-in user; private projects are invite only.</p>
+    </div>
+    <a href="/projects" class="btn btn-ghost">Back to projects</a>
+  </header>
+
+  {% if error %}<div class="project-message project-message--error" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="card">
+    <form method="post" action="/projects" class="project-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="name" class="form-label">Project name</label>
+        <input type="text" id="name" name="name" maxlength="120" value="{{ name }}" required class="form-input" placeholder="e.g. Barangay Court Fund">
+      </div>
+
+      <div class="form-group">
+        <label for="description" class="form-label">Description <span class="form-hint">(optional)</span></label>
+        <textarea id="description" name="description" maxlength="2000" rows="3" class="form-textarea" placeholder="What is this project for?">{{ description }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="visibility" class="form-label">Visibility</label>
+        <select id="visibility" name="visibility" class="form-input">
+          <option value="PRIVATE" {% if visibility == 'PRIVATE' %}selected{% endif %}>Private — invite only</option>
+          <option value="PUBLIC" {% if visibility == 'PUBLIC' %}selected{% endif %}>Public — listed in the directory</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="payment_instructions" class="form-label">Payment instructions <span class="form-hint">(optional)</span></label>
+        <textarea id="payment_instructions" name="payment_instructions" maxlength="5000" rows="4" class="form-textarea" placeholder="Account name, number, or steps for sending money">{{ payment_instructions }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create project</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

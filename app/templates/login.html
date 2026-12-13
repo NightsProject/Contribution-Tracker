@@ -1,21 +1,53 @@
 {% extends "base.html" %}
 {% block title %}Sign in · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/auth.css">{% endblock %}
 {% block content %}
-<section class="auth-card">
-  <h1>Sign in</h1>
-  <p class="muted">Sign in to your account.</p>
-  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" action="/login">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" autocomplete="username" maxlength="320" required>
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
-    <button type="submit">Sign in</button>
-  </form>
-  {% if setup_available %}
-    <p><a href="/setup">Create the first administrator</a></p>
-  {% endif %}
-  <p>Need an account? <a href="/signup">Sign up</a></p>
-</section>
+<div class="auth-layout">
+  <div class="auth-container">
+    <header class="auth-header">
+      <div class="auth-logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Sign in</h1>
+      <p class="auth-subtitle">Sign in to your account to continue.</p>
+    </header>
+
+    {% if error %}
+    <div class="auth-alert auth-alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" name="email" autocomplete="username" maxlength="320" required class="form-input" placeholder="you@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" maxlength="1024" required class="form-input" placeholder="••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-submit">Sign in</button>
+    </form>
+
+    {% if setup_available %}
+    <div class="auth-divider">
+      <span class="auth-divider-text">First time?</span>
+    </div>
+    <p style="text-align: center; font-size: var(--text-body-sm); color: var(--color-text-tertiary);">
+      <a href="/setup" class="auth-footer-link">Create the first administrator</a>
+    </p>
+    {% endif %}
+
+    <footer class="auth-footer">
+      <p class="auth-footer-text">Need an account? <a href="/signup" class="auth-footer-link">Sign up</a></p>
+    </footer>
+  </div>
+</div>
 {% endblock %}

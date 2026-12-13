@@ -21,11 +21,13 @@ The owner can activate or deactivate the link.
   existing member must not create duplicate memberships.
 - Since links do not expire, deactivation must take effect immediately.
 
-## Open questions
+## Resolved in this release
 
-- Whether a project can have multiple links at once or only one current link.
-- Whether owners can rotate/regenerate a link, and whether regeneration
-  immediately invalidates previous links.
-- Whether co-owners can activate/deactivate links or only the owner can.
-- Whether link creation should require an explicit confirmation explaining
-  that anyone with the link can join while it remains active.
+- A project has one join-link row. Creating a new link rotates the token, makes
+  the link active, and immediately invalidates the previous token.
+- Only the owner can create, activate, or deactivate the link.
+- The raw token is shown once, right after creation. It is not stored and
+  cannot be displayed again; the owner can replace the link instead.
+- A successful join creates one membership and repeated use is a no-op.
+- Deactivation takes effect immediately; an inactive or unknown token returns
+  not found.

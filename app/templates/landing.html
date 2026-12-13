@@ -6,7 +6,7 @@
   <p class="hero-tagline">A shared pool for collective contributions and expenses. Transparent, auditable, community-driven.</p>
 </section>
 
-<section aria-label="Pool summary">
+<section class="public-panel public-summary" aria-label="Pool summary">
   <h2>Pool Summary</h2>
   <div class="summary-grid">
     <article class="card">
@@ -28,8 +28,12 @@
   </div>
 </section>
 
-<section>
-  <h2>Contribute</h2>
+<section class="public-panel contribution-panel">
+  <div class="section-heading">
+    <span class="section-kicker">01 · Add to the pool</span>
+    <h2>Contribute</h2>
+    <p>Submit your payment details for administrator confirmation.</p>
+  </div>
   {% if submitted %}
     <p role="status" class="success">Contribution submitted for administrator confirmation. It will appear in the transaction history once approved.</p>
   {% endif %}
@@ -59,8 +63,12 @@
   <p class="muted">Submissions are reviewed by administrators before being added to the pool. Anonymous submissions are attributed to "Anonymous Contributor".</p>
 </section>
 
-<section>
-  <h2>How to Contribute</h2>
+<section class="public-panel payment-panel">
+  <div class="section-heading">
+    <span class="section-kicker">02 · Payment details</span>
+    <h2>How to Contribute</h2>
+    <p>Choose the configured payment method and include a reference with your submission.</p>
+  </div>
   {% if payment_settings %}
     {% if payment_settings.payment_method %}<p><strong>Method:</strong> {{ payment_settings.payment_method }}</p>{% endif %}
     {% if payment_settings.account_name %}<p><strong>Account Name:</strong> {{ payment_settings.account_name }}</p>{% endif %}
@@ -74,8 +82,12 @@
   {% endif %}
 </section>
 
-<section>
-  <h2>Transaction History</h2>
+<section class="public-panel history-panel">
+  <div class="section-heading">
+    <span class="section-kicker">03 · Transparency</span>
+    <h2>Transaction History</h2>
+    <p>Review approved contributions and posted expenses in the shared pool.</p>
+  </div>
   <form class="filter-form" method="get" action="/">
     <div class="field">
       <label for="search">Search account, reference, or description</label>

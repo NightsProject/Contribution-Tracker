@@ -1,0 +1,137 @@
+/* Linear Design System - Design Tokens */
+/* Dark-mode native, developer dashboard aesthetic */
+
+:root {
+  /* === Fonts === */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  /* === Color Palette - Dark Mode (Linear native) === */
+
+  /* Background Surfaces */
+  --color-bg-marketing: #08090a;
+  --color-bg-panel: #0f1011;
+  --color-bg-surface: #191a1b;
+  --color-bg-surface-elevated: #28282c;
+
+  /* Text & Content */
+  --color-text-primary: #f7f8f8;
+  --color-text-secondary: #d0d6e0;
+  --color-text-tertiary: #8a8f98;
+  --color-text-quaternary: #62666d;
+
+  /* Brand & Accent (Linear's signature indigo-violet) */
+  --color-brand-indigo: #5e6ad2;
+  --color-accent-violet: #7170ff;
+  --color-accent-hover: #828fff;
+  --color-security-lavender: #7a7fad;
+
+  /* Status Colors */
+  --color-success-green: #27a644;
+  --color-success-emerald: #10b981;
+
+  /* Borders & Dividers (semi-transparent white) */
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
+  --color-border-standard: rgba(255, 255, 255, 0.08);
+  --color-border-primary: #23252a;
+  --color-border-secondary: #34343a;
+  --color-border-tertiary: #3e3e44;
+  --color-line-subtle: #141516;
+  --color-line-tertiary: #18191a;
+
+  /* Overlay */
+  --color-overlay: rgba(0, 0, 0, 0.85);
+
+  /* === Light Mode Neutrals (for form inputs, etc.) === */
+  --color-light-bg: #f7f8f8;
+  --color-light-surface: #f3f4f5;
+  --color-light-border: #d0d6e0;
+  --color-light-border-alt: #e6e6e6;
+  --color-white: #ffffff;
+
+  /* === Spacing System (8px base) === */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+
+  /* Micro-adjustments for optical alignment */
+  --space-micro-1: 1px;
+  --space-micro-2: 7px;
+  --space-micro-3: 11px;
+  --space-micro-4: 19px;
+  --space-micro-5: 22px;
+  --space-micro-6: 35px;
+
+  /* === Border Radius Scale === */
+  --radius-micro: 2px;
+  --radius-small: 4px;
+  --radius-standard: 6px;
+  --radius-card: 8px;
+  --radius-panel: 12px;
+  --radius-large: 22px;
+  --radius-pill: 9999px;
+  --radius-circle: 50%;
+
+  /* === Shadows & Depth (Linear's luminance stacking model) === */
+  --shadow-subtle: rgba(0, 0, 0, 0.03) 0px 1.2px 0px;           /* Toolbar, micro-elevation */
+  --shadow-surface: rgba(255, 255, 255, 0.05);                   /* Background opacity for cards */
+  --shadow-border: 1px solid rgba(255, 255, 255, 0.08);          /* Semi-transparent white border */
+  --shadow-border-subtle: 1px solid rgba(255, 255, 255, 0.05);   /* Subtle border */
+  --shadow-inset: rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset;     /* Recessed panels */
+  --shadow-ring: rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;             /* Border-as-shadow */
+  --shadow-elevated: rgba(0, 0, 0, 0.4) 0px 2px 4px;             /* Floating elements */
+  --shadow-dialog: rgba(0, 0, 0, 0) 0px 8px 2px,
+                   rgba(0, 0, 0, 0.01) 0px 5px 2px,
+                   rgba(0, 0, 0, 0.04) 0px 3px 2px,
+                   rgba(0, 0, 0, 0.07) 0px 1px 1px,
+                   rgba(0, 0, 0, 0.08) 0px 0px 1px;               /* Modals, popovers */
+  --shadow-focus: rgba(0, 0, 0, 0.1) 0px 4px 12px;                /* Keyboard focus */
+
+  /* === Typography Scale === */
+  /* Display sizes with aggressive negative letter-spacing */
+  --text-display-xl: clamp(3rem, 5vw, 4.5rem);
+  --text-display-lg: clamp(2.5rem, 4vw, 4rem);
+  --text-display: clamp(2rem, 3vw, 3rem);
+  --text-h1: clamp(1.5rem, 2.5vw, 2rem);
+  --text-h2: clamp(1.25rem, 2vw, 1.5rem);
+  --text-h3: clamp(1.125rem, 1.5vw, 1.25rem);
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-body-sm: 0.9375rem;
+  --text-caption-lg: 0.875rem;
+  --text-caption: 0.8125rem;
+  --text-label: 0.75rem;
+  --text-micro: 0.6875rem;
+  --text-tiny: 0.625rem;
+
+  /* Letter spacing */
+  --tracking-display-xl: -0.099em;  /* -1.584px at 72px */
+  --tracking-display-lg: -0.088em;  /* -1.408px at 64px */
+  --tracking-display: -0.066em;     /* -1.056px at 48px */
+  --tracking-h1: -0.044em;          /* -0.704px at 32px */
+  --tracking-h2: -0.018em;          /* -0.288px at 24px */
+  --tracking-h3: -0.015em;          /* -0.24px at 20px */
+  --tracking-body-lg: -0.01em;      /* -0.165px at 18px */
+  --tracking-caption-lg: -0.013em;  /* -0.182px at 14px */
+  --tracking-caption: -0.01em;      /* -0.13px at 13px */
+
+  /* === Transitions === */
+  --transition-fast: 150ms ease;
+  --transition-standard: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* === Z-index Scale === */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sidebar: 300;
+  --z-overlay: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+}

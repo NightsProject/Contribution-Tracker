@@ -25,11 +25,12 @@ owner-controlled join link.
 - Do not show private projects or their membership in public directory,
   profile, or search results.
 
-## Open questions
+## Resolved in this release
 
-- How co-owners are appointed and whether there is a limit.
-- Who can remove members or revoke invitations, and what happens to pending
-  payments when a member is removed.
-- Whether accepted invitations and memberships can be revoked or leave
-  history retained.
-- Invitation expiration and revocation policy.
+- One owner and at most one co-owner per project.
+- The owner appoints or removes the co-owner from the member list.
+- Invitations expire after 7 days. Only one pending invitation per project and
+  invitee is allowed; a declined or expired invitation can be sent again.
+- Public opt-in creates a persistent `MEMBER` membership.
+- Memberships are not revocable in this release. Pending payments stay
+  reviewable until they are approved or rejected.

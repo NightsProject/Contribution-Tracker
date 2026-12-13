@@ -1,78 +1,154 @@
 {% extends "base.html" %}
 {% block title %}Manage accounts · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
 {% block content %}
-<h1>Manage accounts</h1>
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if trashed %}<p role="status">Account moved to trash. Its financial and audit history was retained.</p>{% endif %}
-{% if restored %}<p role="status">Account restored from trash. It remains inactive until reactivated.</p>{% endif %}
+<div class="admin-layout">
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1 class="page-title">Manage accounts</h1>
+    <p class="page-subtitle">Create, update, and manage user accounts and roles.</p>
+  </header>
 
-<section>
-  <h2>Create account</h2>
-  <form method="post" action="/admin/users">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label for="new-name">Full name</label>
-    <input id="new-name" name="full_name" maxlength="200" required>
-    <label for="new-email">Email</label>
-    <input id="new-email" name="email" type="email" maxlength="320" required>
-    <label for="new-password">Temporary password (at least 12 characters)</label>
-    <input id="new-password" name="password" type="password" minlength="12" maxlength="1024" autocomplete="new-password" required>
-    <label for="new-role">Role</label>
-    <select id="new-role" name="role">
-      <option value="USER">User</option>
-      <option value="ADMIN">Administrator</option>
-    </select>
-    <button type="submit">Create account</button>
-  </form>
-</section>
-
-<section>
-  <h2>Existing accounts</h2>
-  {% if users %}
-  <div class="table-scroll table-scroll--wide" role="region" aria-label="Existing accounts" tabindex="0">
-    <table>
-      <thead><tr><th>Account</th><th>Update</th></tr></thead>
-      <tbody>
-        {% for account in users %}
-        <tr>
-          <td>
-            <strong>{{ account.full_name }}</strong><br>
-            {{ account.email }}<br>
-            <span class="muted">{{ account.role.value }} · {{ "Active" if account.is_active else "Inactive" }}</span>
-          </td>
-          <td>
-            <form method="post" action="/admin/users/{{ account.id }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label for="name-{{ account.id }}">Full name</label>
-              <input id="name-{{ account.id }}" name="full_name" value="{{ account.full_name }}" maxlength="200" required>
-              <label for="email-{{ account.id }}">Email</label>
-              <input id="email-{{ account.id }}" name="email" type="email" value="{{ account.email }}" maxlength="320" required>
-              <label for="role-{{ account.id }}">Role</label>
-              <select id="role-{{ account.id }}" name="role">
-                <option value="USER" {% if account.role.value == "USER" %}selected{% endif %}>User</option>
-                <option value="ADMIN" {% if account.role.value == "ADMIN" %}selected{% endif %}>Administrator</option>
-              </select>
-              <label>
-                <input type="checkbox" name="is_active" value="on" {% if account.is_active %}checked{% endif %}>
-                Active
-              </label>
-              <label for="password-{{ account.id }}">Set new password (optional, at least 12 characters)</label>
-              <input id="password-{{ account.id }}" name="password" type="password" minlength="12" maxlength="1024" autocomplete="new-password">
-              <button type="submit">Save account</button>
-            </form>
-            {% if account.id != administrator.id %}
-            <form method="post" action="/admin/trash/accounts/{{ account.id }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit">Move account to trash</button>
-            </form>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p>No accounts found.</p>
+  <!-- Messages -->
+  {% if error %}
+  <div class="admin-message admin-message--error" role="alert">{{ error }}</div>
   {% endif %}
-</section>
+  {% if trashed %}
+  <div class="admin-message admin-message--success" role="status">Account moved to trash. Its financial and audit history was retained.</div>
+  {% endif %}
+  {% if restored %}
+  <div class="admin-message admin-message--success" role="status">Account restored from trash. It remains inactive until reactivated.</div>
+  {% endif %}
+
+  <!-- Admin Tabs -->
+  <nav class="admin-tabs" aria-label="Admin sections">
+    <a href="/admin/users" class="admin-tab active">Accounts</a>
+    <a href="/admin/trash" class="admin-tab">Trash</a>
+    <a href="/admin/payment-settings" class="admin-tab">Payment settings</a>
+  </nav>
+
+  <!-- Create Account -->
+  <section class="card admin-create-section">
+    <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3); margin-bottom: var(--space-6);">Create account</h2>
+    <form method="post" action="/admin/users" class="admin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="new-name" class="form-label">Full name</label>
+          <input type="text" id="new-name" name="full_name" maxlength="200" required class="form-input" placeholder="User's full name">
+        </div>
+        <div class="form-group">
+          <label for="new-email" class="form-label">Email</label>
+          <input type="email" id="new-email" name="email" maxlength="320" required class="form-input" placeholder="user@example.com">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="new-password" class="form-label">Temporary password</label>
+          <input type="password" id="new-password" name="password" minlength="12" maxlength="1024" autocomplete="new-password" required class="form-input" placeholder="••••••••••••">
+          <div class="password-hint">Minimum 12 characters</div>
+        </div>
+        <div class="form-group">
+          <label for="new-role" class="form-label">Role</label>
+          <select id="new-role" name="role" class="form-select">
+            <option value="USER">User</option>
+            <option value="ADMIN">Administrator</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Existing Accounts -->
+  <section class="card">
+    <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3); margin-bottom: var(--space-6);">Existing accounts</h2>
+
+    {% if users %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in users %}
+          <tr>
+            <td>
+              <div class="admin-user-cell">
+                <div class="admin-user-avatar" aria-hidden="true">{{ account.full_name | first | upper }}</div>
+                <div class="admin-user-info">
+                  <div class="admin-user-name">{{ account.full_name }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ account.email }}</td>
+            <td>
+              <span class="role-badge role-badge--{{ account.role.value|lower }}">{{ account.role.value }}</span>
+            </td>
+            <td>
+              <span class="status-badge status-badge--{{ 'active' if account.is_active else 'inactive' }}">
+                {{ "Active" if account.is_active else "Inactive" }}
+              </span>
+            </td>
+            <td class="admin-actions">
+              <form method="post" action="/admin/users/{{ account.id }}" class="admin-form-inline" style="display: flex; flex-direction: column; gap: var(--space-2);">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;">
+                  <input type="text" name="full_name" value="{{ account.full_name }}" maxlength="200" required class="form-input" style="min-width: 160px; padding: var(--space-1) var(--space-2); font-size: var(--text-body-sm);">
+                  <input type="email" name="email" value="{{ account.email }}" maxlength="320" required class="form-input" style="min-width: 180px; padding: var(--space-1) var(--space-2); font-size: var(--text-body-sm);">
+
+                  <select name="role" class="form-select" style="min-width: 140px; padding: var(--space-1) var(--space-2); font-size: var(--text-body-sm);">
+                    <option value="USER" {% if account.role.value == "USER" %}selected{% endif %}>User</option>
+                    <option value="ADMIN" {% if account.role.value == "ADMIN" %}selected{% endif %}>Administrator</option>
+                  </select>
+
+                  <label style="display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-body-sm); color: var(--color-text-tertiary); cursor: pointer;">
+                    <input type="checkbox" name="is_active" value="on" {% if account.is_active %}checked{% endif %} style="width: 16px; height: 16px; accent-color: var(--color-accent-violet);">
+                    <span>Active</span>
+                  </label>
+
+                  <input type="password" name="password" minlength="12" maxlength="1024" autocomplete="new-password" class="form-input" placeholder="New password (optional)" style="min-width: 160px; padding: var(--space-1) var(--space-2); font-size: var(--text-body-sm);">
+
+                  <button type="submit" class="btn btn-primary btn-sm" style="height: 36px;">Save</button>
+                </div>
+              </form>
+
+              {% if account.id != administrator.id %}
+              <form method="post" action="/admin/trash/accounts/{{ account.id }}" class="admin-trash-form" onsubmit="return confirm('Move this account to trash? Financial and audit history will be retained.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-ghost btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3); height: 36px;">Move to trash</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding: var(--space-10) var(--space-6); text-align: center; background-color: rgba(255, 255, 255, 0.02); border: var(--shadow-border); border-radius: var(--radius-card);">
+      <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 0 auto var(--space-4);">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <p class="empty-state-title">No accounts found</p>
+      <p class="empty-state-text">Create the first account using the form above.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

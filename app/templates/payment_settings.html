@@ -1,29 +1,77 @@
 {% extends "base.html" %}
 {% block title %}Payment settings · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
 {% block content %}
-<h1>Payment settings</h1>
-{% if saved %}<p role="status">Payment settings saved.</p>{% endif %}
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="admin-layout">
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1 class="page-title">Payment settings</h1>
+    <p class="page-subtitle">Configure how contributors make payments to the pool.</p>
+  </header>
 
-<section>
-  <h2>Contribution payment instructions</h2>
-  <form method="post" action="/admin/payment-settings" enctype="multipart/form-data">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label for="payment-method">Payment method</label>
-    <input id="payment-method" name="payment_method" maxlength="100" value="{{ settings.payment_method or '' }}">
-    <label for="account-name">Account name</label>
-    <input id="account-name" name="account_name" maxlength="200" value="{{ settings.account_name or '' }}">
-    <label for="account-identifier">Account number or identifier</label>
-    <input id="account-identifier" name="account_identifier" maxlength="200" value="{{ settings.account_identifier or '' }}">
-    <label for="instructions">Instructions</label>
-    <textarea id="instructions" name="instructions" maxlength="10000" rows="5">{{ settings.instructions or '' }}</textarea>
-    <label for="qr-image">QR image (JPEG, PNG, or WebP; up to {{ max_upload_size }})</label>
-    <input id="qr-image" name="qr_image" type="file" accept="image/jpeg,image/png,image/webp">
-    {% if settings.qr_file_key %}
-      <p><a href="/admin/payment-settings/qr">View current payment QR</a></p>
-      <label><input name="remove_qr" type="checkbox"> Remove current QR image</label>
-    {% endif %}
-    <button type="submit">Save payment settings</button>
-  </form>
-</section>
+  <!-- Messages -->
+  {% if saved %}
+  <div class="admin-message admin-message--success" role="status">Payment settings saved.</div>
+  {% endif %}
+  {% if error %}
+  <div class="admin-message admin-message--error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <!-- Admin Tabs -->
+  <nav class="admin-tabs" aria-label="Admin sections">
+    <a href="/admin/users" class="admin-tab">Accounts</a>
+    <a href="/admin/trash" class="admin-tab">Trash</a>
+    <a href="/admin/payment-settings" class="admin-tab active">Payment settings</a>
+  </nav>
+
+  <!-- Payment Settings Form -->
+  <section class="card">
+    <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3); margin-bottom: var(--space-6);">Contribution payment instructions</h2>
+    <form method="post" action="/admin/payment-settings" enctype="multipart/form-data" class="admin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="payment-method" class="form-label">Payment method</label>
+        <input type="text" id="payment-method" name="payment_method" maxlength="100" value="{{ settings.payment_method or '' }}" class="form-input" placeholder="e.g., GCash, Bank Transfer, PayMaya">
+      </div>
+
+      <div class="form-group">
+        <label for="account-name" class="form-label">Account name</label>
+        <input type="text" id="account-name" name="account_name" maxlength="200" value="{{ settings.account_name or '' }}" class="form-input" placeholder="Account holder name">
+      </div>
+
+      <div class="form-group">
+        <label for="account-identifier" class="form-label">Account number or identifier</label>
+        <input type="text" id="account-identifier" name="account_identifier" maxlength="200" value="{{ settings.account_identifier or '' }}" class="form-input" placeholder="Account number, phone number, or email">
+      </div>
+
+      <div class="form-group">
+        <label for="instructions" class="form-label">Instructions</label>
+        <textarea id="instructions" name="instructions" maxlength="10000" rows="5" class="form-textarea" placeholder="Additional instructions for contributors...">{{ settings.instructions or '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="qr-image" class="form-label">QR image <span style="color: var(--color-text-quaternary); font-weight: 400;">(JPEG, PNG, or WebP; up to {{ max_upload_size }})</span></label>
+        <input type="file" id="qr-image" name="qr_image" accept="image/jpeg,image/png,image/webp" class="form-input">
+
+        {% if settings.qr_file_key %}
+        <div class="qr-preview" style="margin-top: var(--space-4);">
+          <p><strong>Current QR code:</strong></p>
+          <div style="display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap;">
+            <img src="/admin/payment-settings/qr" alt="Current payment QR code" width="180" height="180" style="border-radius: var(--radius-standard); border: var(--shadow-border);">
+            <label style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-body-sm); color: var(--color-text-tertiary); cursor: pointer;">
+              <input type="checkbox" name="remove_qr" value="on" style="width: 16px; height: 16px; accent-color: var(--color-accent-violet);">
+              <span>Remove current QR image</span>
+            </label>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save payment settings</button>
+      </div>
+    </form>
+  </section>
+</div>
 {% endblock %}

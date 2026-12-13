@@ -43,6 +43,48 @@ def sign_in(client, email="member@example.com", password=PASSWORD):
     return response
 
 
+def test_account_delete_requires_confirmation_and_preserves_financial_account_history(client, test_db) -> None:
+    user_id = create_user(test_db)
+    assert sign_in(client).status_code == 303
+    page = client.get("/account")
+
+    rejected = client.post(
+        "/account/delete",
+        data={"csrf_token": get_csrf(page), "confirmation": "delete"},
+    )
+    assert rejected.status_code == 303
+    assert rejected.headers["location"].startswith("/account?error=")
+
+    deleted = client.post(
+        "/account/delete",
+        data={"csrf_token": get_csrf(page), "confirmation": "DELETE"},
+    )
+
+    assert deleted.status_code == 303
+    assert deleted.headers["location"] == "/login"
+    with test_db() as db:
+        account = db.get(User, user_id)
+        assert account is not None
+        assert not account.is_active
+        assert account.trashed_at is not None
+        assert db.scalar(
+            select(AuditLog.action).where(
+                AuditLog.entity_id == str(user_id),
+                AuditLog.action == "user.self_trashed",
+            )
+        )
+
+
+def test_sign_in_link_can_open_login_page_with_an_active_session(client, test_db) -> None:
+    create_user(test_db)
+    assert sign_in(client).status_code == 303
+
+    login_page = client.get("/login")
+
+    assert login_page.status_code == 200
+    assert 'form method="post" action="/login"' in login_page.text
+
+
 def test_database_backed_login_and_csrf_protected_logout(client, test_db) -> None:
     user_id = create_user(test_db)
     page = client.get("/login")
@@ -59,7 +101,7 @@ def test_database_backed_login_and_csrf_protected_logout(client, test_db) -> Non
         data={"email": "MEMBER@example.com", "password": PASSWORD, "csrf_token": csrf_token},
     )
     assert response.status_code == 303
-    assert response.headers["location"] == "/"
+    assert response.headers["location"] == "/dashboard"
     session_id = response.cookies["session_id"]
     assert session_id
     cookie = response.headers["set-cookie"].lower()
@@ -75,6 +117,13 @@ def test_database_backed_login_and_csrf_protected_logout(client, test_db) -> Non
     dashboard = client.get("/dashboard")
     assert dashboard.status_code == 200
     assert 'class="sidebar"' in dashboard.text
+    assert 'class="sidebar-brand"' not in dashboard.text
+    assert 'class="sidebar-brand-icon"' not in dashboard.text
+    assert dashboard.text.count('href="/account"') == 1  # Top-right account dropdown only.
+    assert 'Account settings</a>' not in dashboard.text
+    assert 'id="menu-toggle"' in dashboard.text
+    assert "sidebar.classList.add('open')" in dashboard.text
+    assert "sidebar.classList.remove('open')" in dashboard.text
     assert 'role="navigation"' in dashboard.text
     assert 'aria-label="Sidebar navigation"' in dashboard.text
     assert 'href="/contributions"' in dashboard.text

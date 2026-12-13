@@ -22,11 +22,12 @@ affect the v1 shared pool.
   without an explicit policy decision. Do not count project expenses in
   shared-pool or recurring-expense calculations.
 
-## Open questions
+## Resolved in this release
 
-- Which roles may create, approve, post, reverse, or view project expenses?
-- Does a project expense require approval, and if so, can its submitter review
-  it?
-- Are expenses blocked when they exceed the available project balance?
-- Are receipts required or optional, and who can view them?
-- Are recurring project expenses needed in the first v2 release?
+- The owner and co-owner create, post, and reverse project expenses; there is
+  no separate approval step.
+- An expense larger than the available project balance is refused.
+- Receipts are optional. Members of the project can view receipts; people
+  outside the project cannot.
+- Recurring project expenses are out of scope for this release.
+- Posting and reversal are audited and serialized per project.

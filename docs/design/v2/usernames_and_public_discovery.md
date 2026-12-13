@@ -24,10 +24,15 @@ public profile. Private projects never appear in public discovery surfaces.
 - Only active registered users may use project discovery and contribution
   flows.
 
-## Open questions
+## Resolved in this release
 
-- Whether usernames are chosen at sign-up or added later to existing
-  accounts, and how existing accounts are prompted to choose one.
-- Username length, allowed characters, reserved words, and rename policy.
-- Whether profile display names can be hidden or changed independently of
-  usernames.
+- `users.username` is unique and stored lowercase.
+- New accounts get a username generated from the email local part, with a
+  numeric suffix when the name is taken. Users can change it from **Account
+  settings**.
+- Usernames are 3 to 30 characters: lowercase letters, numbers, underscores.
+  Reserved route words such as `admin`, `projects`, and `login` are refused.
+- Display names stay editable. Email addresses are never used as public
+  identifiers.
+- Public profiles list only public, active projects owned by that account.
+- Opting in to a public project creates one `MEMBER` membership row.

@@ -8,10 +8,10 @@ from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
-from app.auth import DbSession, current_session, new_user_session, require_csrf
+from app.auth import DbSession, current_session, new_user_session, require_csrf, signed_in_user
 from app.config import get_settings
 from app.database import get_db
-from app.models import LoginAttempt, User, UserRole, UserSession
+from app.models import AuditLog, LoginAttempt, User, UserRole, UserSession
 from app.security import (
     DUMMY_PASSWORD_HASH,
     MAX_PASSWORD_LENGTH,
@@ -29,6 +29,7 @@ from app.services.bootstrap import (
     has_admin_account,
 )
 from app.services.accounts import EmailAlreadyInUseError, create_account
+from app.services.usernames import is_valid_username, normalize_username
 from app.web import templates
 
 router = APIRouter()
@@ -75,6 +76,7 @@ def public_form_session(
     db: Session,
     *,
     authenticated_redirect: str,
+    allow_authenticated: bool = False,
 ) -> tuple[UserSession, str] | RedirectResponse:
     session_id = request.cookies.get("session_id")
     user_session = None
@@ -92,6 +94,9 @@ def public_form_session(
     if user_session is not None and user_session.user_id is not None:
         user = db.get(User, user_session.user_id)
         if user is not None and user.is_active:
+            if allow_authenticated:
+                assert session_id is not None  # A loaded session came from this cookie.
+                return user_session, session_id
             return RedirectResponse(authenticated_redirect, status_code=303)
         db.delete(user_session)
         db.commit()
@@ -108,7 +113,12 @@ def public_form_session(
 
 @router.get("/login", response_class=HTMLResponse, name="login", response_model=None)
 def login_page(request: Request, db: DbSession) -> HTMLResponse | RedirectResponse:
-    session = public_form_session(request, db, authenticated_redirect="/")
+    session = public_form_session(
+        request,
+        db,
+        authenticated_redirect="/login",
+        allow_authenticated=True,
+    )
     if isinstance(session, RedirectResponse):
         return session
     user_session, session_id = session
@@ -400,7 +410,7 @@ def login(
         if needs_rehash(user.password_hash):
             user.password_hash = hash_password(password)
         db.commit()
-        response = RedirectResponse("/", status_code=303)
+        response = RedirectResponse("/dashboard", status_code=303)
         set_session_cookie(response, session_id)
         return response
 
@@ -424,6 +434,203 @@ def logout(
     _csrf: Annotated[None, Depends(require_csrf)],
 ) -> RedirectResponse:
     db.delete(user_session)
+    db.commit()
+    response = RedirectResponse("/login", status_code=303)
+    clear_session_cookie(response)
+    return response
+
+
+@router.get("/account", response_class=HTMLResponse, name="account")
+def account_page(
+    request: Request,
+    db: DbSession,
+    user: Annotated[User, Depends(signed_in_user)],
+    user_session: Annotated[UserSession, Depends(current_session)],
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="account.html",
+        context={
+            "user": user,
+            "csrf_token": user_session.data["csrf_token"],
+            "success": request.query_params.get("success", ""),
+            "error": request.query_params.get("error", ""),
+            "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+        },
+    )
+
+
+@router.post("/account/profile", response_class=HTMLResponse, response_model=None)
+def update_profile(
+    request: Request,
+    db: DbSession,
+    user: Annotated[User, Depends(signed_in_user)],
+    user_session: Annotated[UserSession, Depends(current_session)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    full_name: Annotated[str, Form(max_length=200)],
+    username: Annotated[str, Form(max_length=30)],
+    email: EmailForm,
+) -> HTMLResponse | RedirectResponse:
+    name = full_name.strip()
+    normalized_email = email.strip().lower()
+    normalized_username = normalize_username(username)
+
+    if not name or not valid_email(normalized_email):
+        return templates.TemplateResponse(
+            request=request,
+            name="account.html",
+            context={
+                "user": user,
+                "csrf_token": user_session.data["csrf_token"],
+                "error": "Enter a valid name and email address.",
+                "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+            },
+            status_code=400,
+        )
+
+    if not is_valid_username(normalized_username):
+        return templates.TemplateResponse(
+            request=request,
+            name="account.html",
+            context={
+                "user": user,
+                "csrf_token": user_session.data["csrf_token"],
+                "error": (
+                    "Usernames must be 3 to 30 characters using lowercase letters, "
+                    "numbers, or underscores."
+                ),
+                "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+            },
+            status_code=400,
+        )
+
+    existing = db.scalar(select(User).where(User.email == normalized_email, User.id != user.id))
+    if existing is not None:
+        return templates.TemplateResponse(
+            request=request,
+            name="account.html",
+            context={
+                "user": user,
+                "csrf_token": user_session.data["csrf_token"],
+                "error": "That email address is already in use.",
+                "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+            },
+            status_code=400,
+        )
+
+    username_owner = db.scalar(
+        select(User).where(User.username == normalized_username, User.id != user.id)
+    )
+    if username_owner is not None:
+        return templates.TemplateResponse(
+            request=request,
+            name="account.html",
+            context={
+                "user": user,
+                "csrf_token": user_session.data["csrf_token"],
+                "error": "That username is already in use.",
+                "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+            },
+            status_code=400,
+        )
+
+    user.full_name = name
+    user.email = normalized_email
+    user.username = normalized_username
+    db.commit()
+
+    response = RedirectResponse("/account?success=Profile+updated", status_code=303)
+    return response
+
+
+@router.post("/account/password", response_class=HTMLResponse, response_model=None)
+def update_password(
+    request: Request,
+    db: DbSession,
+    user: Annotated[User, Depends(signed_in_user)],
+    user_session: Annotated[UserSession, Depends(current_session)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    current_password: PasswordForm,
+    new_password: PasswordForm,
+    new_password_confirmation: PasswordConfirmationForm,
+) -> HTMLResponse | RedirectResponse:
+    if not verify_password(current_password, user.password_hash):
+        return templates.TemplateResponse(
+            request=request,
+            name="account.html",
+            context={
+                "user": user,
+                "csrf_token": user_session.data["csrf_token"],
+                "error": "Current password is incorrect.",
+                "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+            },
+            status_code=400,
+        )
+
+    if new_password != new_password_confirmation:
+        return templates.TemplateResponse(
+            request=request,
+            name="account.html",
+            context={
+                "user": user,
+                "csrf_token": user_session.data["csrf_token"],
+                "error": "New passwords do not match.",
+                "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+            },
+            status_code=400,
+        )
+
+    if not MIN_PASSWORD_LENGTH <= len(new_password) <= MAX_PASSWORD_LENGTH:
+        return templates.TemplateResponse(
+            request=request,
+            name="account.html",
+            context={
+                "user": user,
+                "csrf_token": user_session.data["csrf_token"],
+                "error": f"Password must be between {MIN_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH} characters.",
+                "MIN_PASSWORD_LENGTH": MIN_PASSWORD_LENGTH,
+            },
+            status_code=400,
+        )
+
+    user.password_hash = hash_password(new_password)
+    db.commit()
+
+    response = RedirectResponse("/account?success=Password+updated", status_code=303)
+    return response
+
+
+@router.post("/account/delete", response_class=HTMLResponse, response_model=None)
+def delete_account(
+    request: Request,
+    db: DbSession,
+    user: Annotated[User, Depends(signed_in_user)],
+    user_session: Annotated[UserSession, Depends(current_session)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    confirmation: Annotated[str, Form(max_length=20)],
+) -> HTMLResponse | RedirectResponse:
+    if confirmation != "DELETE":
+        return RedirectResponse(
+            "/account?error=Type+DELETE+to+confirm+account+deactivation",
+            status_code=303,
+        )
+
+    # Preserve financial/audit foreign keys: deactivate and trash rather than
+    # physically deleting the user row.
+    now = datetime.now(UTC)
+    user.is_active = False
+    user.trashed_at = now
+    user.updated_at = now
+    db.delete(user_session)
+    db.add(
+        AuditLog(
+            actor_user_id=user.id,
+            action="user.self_trashed",
+            entity_type="user",
+            entity_id=str(user.id),
+            details={"email": user.email},
+        )
+    )
     db.commit()
     response = RedirectResponse("/login", status_code=303)
     clear_session_cookie(response)

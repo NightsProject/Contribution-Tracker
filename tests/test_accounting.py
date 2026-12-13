@@ -45,7 +45,7 @@ def create_user(test_db) -> UUID:
         return user.id
 
 
-def add_contribution(db, user_id: uuid.UUID, amount: int, status: ContributionStatus) -> UUID:
+def add_contribution(db, user_id: UUID, amount: int, status: ContributionStatus) -> UUID:
     contribution = Contribution(
         user_id=user_id,
         amount_centavos=amount,

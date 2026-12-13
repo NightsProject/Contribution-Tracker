@@ -5,38 +5,73 @@
 {% endif %}
 
 <header class="topbar" role="banner">
-  <div class="topbar-brand">
-    <a href="/dashboard" class="topbar-logo" aria-label="{{ app_name }}">{{ app_name }}</a>
+  <div class="topbar-left">
+    {% if user is defined or administrator is defined %}
+    <button class="menu-toggle btn btn-icon" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    {% endif %}
+    <a href="{% if user is defined or administrator is defined %}/dashboard{% else %}/{% endif %}" class="topbar-title" aria-label="{{ app_name }}">{{ app_name }}</a>
   </div>
 
   {% if nav_user is defined %}
-  <div class="topbar-user">
+  <div class="topbar-right">
     <details class="user-menu" id="user-menu">
-      <summary class="user-menu-trigger" aria-label="User menu for {{ nav_user.full_name }}">
+      <summary class="user-menu-trigger btn btn-ghost" aria-label="User menu for {{ nav_user.full_name }}">
         <span class="user-avatar" aria-hidden="true">{{ nav_user.full_name | first | upper }}</span>
         <span class="user-name" aria-hidden="true">{{ nav_user.full_name }}</span>
-        <span class="user-menu-chevron" aria-hidden="true">▼</span>
+        <svg class="user-menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
       </summary>
-      <div class="user-menu-dropdown" role="menu">
+      <div class="dropdown user-menu-dropdown" role="menu">
         <div class="user-menu-header">
-          <span class="user-menu-name">{{ nav_user.full_name }}</span>
-          <span class="user-menu-role">{{ nav_user.role.value }}</span>
+          <span class="user-menu-avatar" aria-hidden="true">{{ nav_user.full_name | first | upper }}</span>
+          <div class="user-menu-identity">
+            <div class="user-menu-name">{{ nav_user.full_name }}</div>
+            <div class="user-menu-email">{{ nav_user.email }}</div>
+            <div class="user-menu-role">{{ nav_user.role.value.lower() }}</div>
+          </div>
         </div>
-        <hr class="user-menu-divider">
+        <div class="dropdown-divider"></div>
         <nav class="user-menu-nav" aria-label="Account navigation">
-          <a href="/account" role="menuitem">Account settings</a>
+          <a href="/account" class="dropdown-item" role="menuitem">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="5"/>
+              <path d="M20 21a8 8 0 0 0-16 0"/>
+            </svg>
+            <span>Account settings</span>
+          </a>
+          <a href="/users/{{ nav_user.username }}" class="dropdown-item" role="menuitem">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>
+            </svg>
+            <span>Public profile</span>
+          </a>
         </nav>
-        <hr class="user-menu-divider">
+        <div class="dropdown-divider"></div>
         <form method="post" action="/logout" class="user-menu-signout">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button type="submit" role="menuitem" class="btn-signout">Sign out</button>
+          <button type="submit" class="dropdown-item dropdown-item-danger" role="menuitem">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Sign out
+          </button>
         </form>
       </div>
     </details>
   </div>
   {% elif is_public_page %}
-  <div class="topbar-actions">
-    <a href="/login" class="btn-signin">Sign in</a>
+  <div class="topbar-right">
+    <a href="/login" class="btn btn-primary btn-sm">Sign in</a>
   </div>
   {% endif %}
 </header>

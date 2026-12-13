@@ -13,7 +13,16 @@ This directory contains **one file per design decision** for Contribution Tracke
 | `v1_financial_corrections.md` | Financial corrections (void, refund, reverse) | ✅ Implemented |
 | `shared_ui_styling.md` | Shared UI styling approach | ✅ Implemented |
 | `uv_project_tooling.md` | UV project tooling adoption | ✅ Implemented |
-| `v2/README.md` | Version 2 design overview | 📋 Planned |
+| `v2/README.md` | Version 2 design overview | ✅ Implemented |
+| `v2/project_scoped_ledgers.md` | Per-project ledgers isolated from the shared pool | ✅ Implemented |
+| `v2/project_membership_and_private_access.md` | Membership, roles, and private access | ✅ Implemented |
+| `v2/private_join_links.md` | Reusable owner-controlled private join links | ✅ Implemented |
+| `v2/project_payment_review.md` | Project payment submission and review rules | ✅ Implemented |
+| `v2/project_expense_ledger.md` | Project expenses and reversals | ✅ Implemented |
+| `v2/usernames_and_public_discovery.md` | Usernames and public project discovery | ✅ Implemented |
+| `v2/project_lifecycle.md` | Project creation, archiving, no hard delete | ✅ Implemented |
+| `v2/project_financial_visibility.md` | Who sees which project ledger rows | ✅ Implemented |
+| `v2/release_boundary.md` | V2 branch and compatibility boundary | ✅ Implemented |
 | `decision-risks.md` | Identified risks & mitigations | 🟡 Create as needed |
 | `decision-open-questions.md` | Deferred decisions | 🟡 Create as needed |
 | `decision-<topic>.md` | Additional domain-specific decisions | 🟢 Add during implementation |

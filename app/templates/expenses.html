@@ -1,56 +1,124 @@
 {% extends "base.html" %}
 {% block title %}Expenses · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/expenses.css">{% endblock %}
 {% block content %}
-<h1>Expenses</h1>
-<p>Available pool balance: <strong>₱{{ available_balance }}</strong></p>
-{% if created %}<p role="status">Expense posted.</p>{% endif %}
-{% if reversed %}<p role="status">Expense reversed. Its reason is recorded.</p>{% endif %}
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<!-- Page Header -->
+<header class="page-header">
+  <h1 class="page-title">Expenses</h1>
+  <p class="page-subtitle">Available pool balance: <strong class="mono">₱{{ available_balance }}</strong></p>
+</header>
 
+<!-- Alerts -->
+{% if created %}
+<div class="alert alert-success" style="margin-bottom: var(--space-6);" role="status">
+  Expense posted.
+</div>
+{% endif %}
+{% if reversed %}
+<div class="alert alert-success" style="margin-bottom: var(--space-6);" role="status">
+  Expense reversed. Its reason is recorded.
+</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error" style="margin-bottom: var(--space-6);" role="alert">
+  {{ error }}
+</div>
+{% endif %}
+
+<!-- Record Expense (Admin only) -->
 {% if user.role.value == "ADMIN" %}
-<section>
-  <h2>Record an expense</h2>
-  <form method="post" action="/admin/expenses" enctype="multipart/form-data">
+<section class="card" style="margin-bottom: var(--space-8);">
+  <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3); margin-bottom: var(--space-6);">Record an expense</h2>
+  <form method="post" action="/admin/expenses" enctype="multipart/form-data" class="form-group">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label for="description">Description</label>
-    <input id="description" name="description" maxlength="500" required>
-    <label for="category">Category</label>
-    <input id="category" name="category" maxlength="100" required>
-    <label for="amount">Amount (PHP)</label>
-    <input id="amount" name="amount" type="number" min="0.01" max="{{ max_amount_php }}" step="0.01" inputmode="decimal" required>
-    <label for="expense-date">Expense date</label>
-    <input id="expense-date" name="expense_date" type="date" required>
-    <label for="receipt">Receipt image (optional; JPEG, PNG, or WebP, up to {{ max_upload_size }})</label>
-    <input id="receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp">
-    <button type="submit">Post expense</button>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="description" class="form-label">Description</label>
+        <input type="text" id="description" name="description" maxlength="500" required class="form-input" placeholder="e.g., Team lunch">
+      </div>
+      <div class="form-group">
+        <label for="category" class="form-label">Category</label>
+        <input type="text" id="category" name="category" maxlength="100" required class="form-input" placeholder="e.g., Food & Dining">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="amount" class="form-label">Amount (PHP)</label>
+        <input type="number" id="amount" name="amount" min="0.01" max="{{ max_amount_php }}" step="0.01" inputmode="decimal" required class="form-input" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label for="expense-date" class="form-label">Expense date</label>
+        <input type="date" id="expense-date" name="expense_date" required class="form-input">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="receipt" class="form-label">Receipt image <span style="color: var(--color-text-quaternary); font-weight: 400;">(optional; JPEG, PNG, or WebP, up to {{ max_upload_size }})</span></label>
+      <input type="file" id="receipt" name="receipt" accept="image/jpeg,image/png,image/webp" class="form-input">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Post expense</button>
+    </div>
   </form>
 </section>
 {% endif %}
 
+<!-- Expense History -->
 <section>
-  <h2>Expense history</h2>
+  <header class="expenses-header">
+    <div>
+      <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3);">Expense history</h2>
+    </div>
+  </header>
+
   {% if expenses %}
-  <div class="table-scroll" role="region" aria-label="Expense history" tabindex="0">
-    <table>
-      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Recorded by</th><th>Amount</th><th>Status</th><th>Receipt</th>{% if user.role.value == "ADMIN" %}<th>Action</th>{% endif %}</tr></thead>
+  <div class="table-responsive">
+    <table class="expenses-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Recorded by</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Receipt</th>
+          {% if user.role.value == "ADMIN" %}<th>Action</th>{% endif %}
+        </tr>
+      </thead>
       <tbody>
         {% for expense, creator_name, reversal_reason in expenses %}
         <tr>
-          <td>{{ expense.expense_date }}</td>
+          <td class="exp-col-date">{{ expense.expense_date }}</td>
           <td>{{ expense.description }}</td>
-          <td>{{ expense.category }}</td>
+          <td><span class="category-badge">{{ expense.category }}</span></td>
           <td>{{ creator_name or "Scheduled expense" }}</td>
-          <td>−₱{{ format_amount(expense.amount_centavos) }}</td>
-          <td>{{ expense.status.value }}{% if reversal_reason %}<br><span class="muted">Reason: {{ reversal_reason }}</span>{% endif %}</td>
-          <td>{% if expense.receipt_file_key %}<a href="/expenses/{{ expense.id }}/receipt">View receipt</a>{% endif %}</td>
-          {% if user.role.value == "ADMIN" %}
+          <td class="exp-col-amount mono exp-amount-expense">−₱{{ format_amount(expense.amount_centavos) }}</td>
           <td>
+            <span class="status-badge status-badge--{{ expense.status.value|lower }}">{{ expense.status.value }}</span>
+            {% if reversal_reason %}<br><span style="font-size: var(--text-caption); color: var(--color-text-quaternary);">Reason: {{ reversal_reason }}</span>{% endif %}
+          </td>
+          <td>
+            {% if expense.receipt_file_key %}
+            <button type="button" class="proof-btn" onclick="window.open('/expenses/{{ expense.id }}/receipt', '_blank')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="12" r="4"/>
+              </svg>
+              View
+            </button>
+            {% else %}<span style="color: var(--color-text-quaternary); font-size: var(--text-caption);">—</span>{% endif %}
+          </td>
+          {% if user.role.value == "ADMIN" %}
+          <td class="exp-col-actions">
             {% if expense.status.value == "POSTED" %}
-            <form method="post" action="/admin/expenses/{{ expense.id }}/reverse">
+            <form method="post" action="/admin/expenses/{{ expense.id }}/reverse" style="display: flex; gap: var(--space-2);">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label for="reverse-reason-{{ expense.id }}">Reversal reason</label>
-              <input id="reverse-reason-{{ expense.id }}" name="reason" maxlength="1000" required>
-              <button type="submit">Reverse expense</button>
+              <input type="text" name="reason" maxlength="1000" required placeholder="Reversal reason" class="form-input" style="min-width: 180px; padding: var(--space-1) var(--space-2); font-size: var(--text-caption);">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">Reverse</button>
             </form>
             {% endif %}
           </td>
@@ -61,7 +129,16 @@
     </table>
   </div>
   {% else %}
-  <p>No expenses recorded.</p>
+  <div class="empty-state" style="padding: var(--space-10) var(--space-6); text-align: center; background-color: rgba(255, 255, 255, 0.02); border: var(--shadow-border); border-radius: var(--radius-card);">
+    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 0 auto var(--space-4);">
+      <path d="M4 10.5H1"/>
+      <path d="M17 10.5H23"/>
+      <path d="M9 4.5V2.5"/>
+      <path d="M15 4.5V2.5"/>
+    </svg>
+    <p class="empty-state-title">No expenses recorded</p>
+    <p class="empty-state-text">{% if user.role.value == "ADMIN" %}Record the first expense using the form above.{% else %}Expenses will appear here once recorded.{% endif %}</p>
+  </div>
   {% endif %}
 </section>
 {% endblock %}

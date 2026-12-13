@@ -1,0 +1,244 @@
+/* Expenses Page Styles */
+
+@import './linear-base.css';
+
+/* === Expenses Header === */
+.expenses-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-8);
+}
+
+.expenses-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* === Summary Cards === */
+.expenses-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.summary-card {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: var(--shadow-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  transition: all var(--transition-fast);
+}
+.summary-card:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.summary-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.summary-card-title {
+  font-size: var(--text-caption-lg);
+  font-weight: 510;
+  color: var(--color-text-tertiary);
+  letter-spacing: var(--tracking-caption-lg);
+}
+
+.summary-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-standard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.summary-card-icon--expense { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.summary-card-icon--income { background-color: rgba(16, 185, 129, 0.15); color: var(--color-success-emerald); }
+.summary-card-icon--net { background-color: rgba(113, 112, 255, 0.15); color: var(--color-accent-violet); }
+
+.summary-card-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-h2);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+
+.summary-card-value--expense { color: #ef4444; }
+.summary-card-value--income { color: var(--color-success-emerald); }
+.summary-card-value--net-positive { color: var(--color-success-emerald); }
+.summary-card-value--net-negative { color: #ef4444; }
+
+/* === Filters (reuses contributions filters) === */
+.expenses-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-6);
+  background-color: rgba(255, 255, 255, 0.02);
+  border: var(--shadow-border);
+  border-radius: var(--radius-card);
+  margin-bottom: var(--space-6);
+}
+
+/* === Expenses Table === */
+.expenses-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.expenses-table th,
+.expenses-table td {
+  padding: var(--space-4) var(--space-6);
+  text-align: left;
+  border-bottom: 1px solid var(--color-line-tertiary);
+}
+
+.expenses-table th {
+  font-weight: 510;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-caption-lg);
+  letter-spacing: var(--tracking-caption-lg);
+  background-color: var(--color-bg-surface);
+  white-space: nowrap;
+}
+
+.expenses-table tbody tr:hover td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+.expenses-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.expenses-table td {
+  font-size: var(--text-body-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Column specific */
+.exp-col-date { width: 130px; font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-text-tertiary); }
+.exp-col-paid-by { min-width: 180px; }
+.exp-col-type { width: 120px; }
+.exp-col-amount { width: 140px; font-family: var(--font-mono); font-weight: 500; }
+.exp-col-category { width: 140px; }
+.exp-col-description { min-width: 200px; max-width: 300px; }
+.exp-col-split { width: 140px; }
+.exp-col-proof { width: 100px; }
+.exp-col-actions { width: 100px; text-align: right; }
+
+/* Paid by cell */
+.paid-by-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.paid-by-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-brand-indigo);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-caption);
+  font-weight: 590;
+}
+.paid-by-name { font-weight: 510; color: var(--color-text-primary); }
+.paid-by-email { font-size: var(--text-caption); color: var(--color-text-quaternary); }
+
+/* Type badge */
+.type-badge--expense { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.type-badge--income { background-color: rgba(16, 185, 129, 0.15); color: var(--color-success-emerald); }
+
+/* Amount */
+.exp-amount-expense { color: #ef4444; }
+.exp-amount-income { color: var(--color-success-emerald); }
+
+/* Split info */
+.split-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.split-type {
+  font-size: var(--text-caption);
+  font-weight: 510;
+  color: var(--color-text-tertiary);
+  text-transform: capitalize;
+}
+.split-detail {
+  font-size: var(--text-caption);
+  color: var(--color-text-quaternary);
+  font-family: var(--font-mono);
+}
+
+/* Proof button */
+.proof-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: 510;
+  color: var(--color-accent-violet);
+  background-color: rgba(113, 112, 255, 0.1);
+  border: none;
+  border-radius: var(--radius-standard);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.proof-btn:hover {
+  background-color: rgba(113, 112, 255, 0.2);
+  color: var(--color-accent-hover);
+}
+.proof-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* === Modal (reuses contributions modal) === */
+
+/* === Responsive === */
+@media (max-width: 1024px) {
+  .expenses-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .expenses-header-actions {
+    justify-content: flex-start;
+  }
+
+  .expenses-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 640px) {
+  .exp-col-description,
+  .exp-col-category,
+  .exp-col-proof {
+    display: none;
+  }
+
+  .paid-by-email {
+    display: none;
+  }
+
+  .table-responsive {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+}

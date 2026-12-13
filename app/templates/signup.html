@@ -1,22 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Sign up · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/auth.css">{% endblock %}
 {% block content %}
-<section class="auth-card">
-  <h1>Create an account</h1>
-  <p class="muted">New accounts are contributors with standard user access.</p>
-  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" action="/signup">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label for="full_name">Name</label>
-    <input id="full_name" name="full_name" type="text" maxlength="200" value="{{ full_name }}" autocomplete="name" required>
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" maxlength="320" value="{{ email }}" autocomplete="email" required>
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" minlength="12" maxlength="1024" autocomplete="new-password" required>
-    <label for="password_confirmation">Confirm password</label>
-    <input id="password_confirmation" name="password_confirmation" type="password" minlength="12" maxlength="1024" autocomplete="new-password" required>
-    <button type="submit">Create account</button>
-  </form>
-  <p>Already have an account? <a href="/login">Sign in</a></p>
-</section>
+<div class="auth-layout">
+  <div class="auth-container">
+    <header class="auth-header">
+      <div class="auth-logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Create an account</h1>
+      <p class="auth-subtitle">New accounts are contributors with standard user access.</p>
+    </header>
+
+    {% if error %}
+    <div class="auth-alert auth-alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/signup" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="full_name" class="form-label">Name</label>
+        <input type="text" id="full_name" name="full_name" maxlength="200" value="{{ full_name or '' }}" autocomplete="name" required class="form-input" placeholder="Your name">
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" name="email" maxlength="320" value="{{ email or '' }}" autocomplete="email" required class="form-input" placeholder="you@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" minlength="12" maxlength="1024" autocomplete="new-password" required class="form-input" placeholder="••••••••••••">
+        <div class="password-hint">Minimum 12 characters</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password_confirmation" class="form-label">Confirm password</label>
+        <input type="password" id="password_confirmation" name="password_confirmation" minlength="12" maxlength="1024" autocomplete="new-password" required class="form-input" placeholder="••••••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-submit">Create account</button>
+    </form>
+
+    <footer class="auth-footer">
+      <p class="auth-footer-text">Already have an account? <a href="/login" class="auth-footer-link">Sign in</a></p>
+    </footer>
+  </div>
+</div>
 {% endblock %}

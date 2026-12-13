@@ -17,6 +17,11 @@ stable branch.
 - Before release, document the v2 migration, deployment, backup, and rollback
   expectations.
 
-The v2 branch name, branching procedure, and stable release tag are not yet
-specified. This decision record documents the requested separation; it does
-not create a branch or tag.
+The v2 work shipped on `feature/v2-projects`. Migration `3c7f9a1d2e40` adds the
+project tables and the `users.username` column. It creates no new v1 rows and
+changes no v1 accounting query. The downgrade drops only v2 tables and the
+username column.
+
+## Status
+
+Implemented on `feature/v2-projects`; merged into `main` after review.

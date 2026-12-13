@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Invitations · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/projects.css">{% endblock %}
+{% block content %}
+<div class="projects-layout">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Invitations</h1>
+      <p class="page-subtitle">Private project invitations wait for your answer. Accepting adds you as a member.</p>
+    </div>
+    <a href="/projects" class="btn btn-ghost">All projects</a>
+  </header>
+
+  {% if message %}<div class="project-message" role="status">{{ message }}</div>{% endif %}
+
+  <section class="card">
+    {% if invitations %}
+    <div class="project-list">
+      {% for invitation, project, inviter, expired in invitations %}
+      <div class="project-row">
+        <div>
+          <div class="project-row-name">{{ project.name }}</div>
+          <div class="project-row-meta">
+            Invited by @{{ inviter }} · sent {{ format_timestamp(invitation.created_at) }}
+            {% if expired %} · expired{% endif %}
+          </div>
+        </div>
+        <div class="project-row-actions">
+          <form method="post" action="/invitations/{{ invitation.id }}/accept">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+          </form>
+          <form method="post" action="/invitations/{{ invitation.id }}/decline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Decline</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="project-empty">No open invitations.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Projects · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/projects.css">{% endblock %}
+{% block content %}
+<div class="projects-layout">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Projects</h1>
+      <p class="page-subtitle">Track a group of people with their own contributions and expenses. Project money never mixes with the shared pool.</p>
+    </div>
+    <a href="/projects/new" class="btn btn-primary">New project</a>
+  </header>
+
+  {% if message %}<div class="project-message project-message--success" role="status">{{ message }}</div>{% endif %}
+  {% if error %}<div class="project-message project-message--error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if pending_invitations %}
+  <section class="card">
+    <h2 class="project-section-title">Invitations</h2>
+    <div class="project-list">
+      {% for invitation, project, inviter in pending_invitations %}
+      <div class="project-row">
+        <div>
+          <a href="/projects/{{ project.id }}" class="project-row-name">{{ project.name }}</a>
+          <div class="project-row-meta">Invited by @{{ inviter }} · expires {{ format_timestamp(invitation.expires_at) }}</div>
+        </div>
+        <div class="project-row-actions">
+          <form method="post" action="/invitations/{{ invitation.id }}/accept">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+          </form>
+          <form method="post" action="/invitations/{{ invitation.id }}/decline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Decline</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2 class="project-section-title">My projects</h2>
+    {% if my_projects %}
+    <div class="project-list">
+      {% for project, membership in my_projects %}
+      <div class="project-row">
+        <div>
+          <a href="/projects/{{ project.id }}" class="project-row-name">{{ project.name }}</a>
+          <div class="project-row-meta">
+            <span class="badge {{ 'badge-success' if project.status.value == 'ACTIVE' else 'badge-neutral' }}">{{ project.status.value.lower() }}</span>
+            {{ project.visibility.value.lower() }} · you are {{ membership.role.value.replace('_', ' ').lower() }}
+          </div>
+        </div>
+        <a href="/projects/{{ project.id }}" class="btn btn-subtle btn-sm">Open</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="project-empty">You are not in a project yet. Create one, or join a public project below.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 class="project-section-title">Public projects</h2>
+    {% if public_projects %}
+    <div class="project-list">
+      {% for project, owner_username in public_projects %}
+      <div class="project-row">
+        <div>
+          <a href="/projects/{{ project.id }}" class="project-row-name">{{ project.name }}</a>
+          <div class="project-row-meta">by <a href="/users/{{ owner_username }}" class="project-link">@{{ owner_username }}</a></div>
+        </div>
+        <a href="/projects/{{ project.id }}" class="btn btn-subtle btn-sm">View</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="project-empty">No public projects yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
