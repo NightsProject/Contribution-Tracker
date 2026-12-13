@@ -12,17 +12,18 @@ description and payment instructions are optional. A project can be in one of
 two states: `ACTIVE` or `ARCHIVED`.
 
 The owner can archive a project. An archived project keeps its pages, members,
-contributions, and expenses, but every write action is refused. Projects are
-never deleted, so financial and audit history stays intact. Deleting a project
-is not part of this release.
+contributions, and expenses, but every write action is refused. The owner can
+also unarchive it, which makes it active again. Projects are never deleted, so
+financial and audit history stays intact. Deleting a project is not part of
+this release.
 
 ## Consequences
 
-- Archiving is reversible only by a future migration or feature; there is no
-  unarchive route yet.
+- Archiving is reversible by the owner through **Unarchive project**.
 - Archived projects disappear from the public directory and public profiles
   because discovery queries require `status = ACTIVE`.
-- Existing members can still open the project and read its ledger.
+- Existing members can still open the project and read its ledger while it is
+  archived.
 - A new project starts as `ACTIVE` with the creator as its `OWNER` member.
 
 ## Alternatives considered
@@ -34,12 +35,13 @@ is not part of this release.
 
 ## Implementation
 
-- `projects.status` stores the enum value. `archive_project` in
-  `app/services/project_service.py` checks the owner and writes an
-  `project.archived` audit entry.
-- `POST /projects/{project_id}/archive` calls the service.
+- `projects.status` stores the enum value. `archive_project` and
+  `unarchive_project` in `app/services/project_service.py` check the owner and
+  write `project.archived` or `project.unarchived` audit entries.
+- `POST /projects/{project_id}/archive` and
+  `POST /projects/{project_id}/unarchive` call those services.
 - Every page template hides write forms when the project is archived, and every
-  service write path also checks the state on the server.
+  service write path also checks the state on the server, including reversals.
 
 ## Status
 

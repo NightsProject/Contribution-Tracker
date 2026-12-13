@@ -221,6 +221,17 @@ def archive_project(db: Session, *, project: Project, actor: User) -> None:
     db.commit()
 
 
+def unarchive_project(db: Session, *, project: Project, actor: User) -> None:
+    if project.owner_id != actor.id:
+        raise ProjectPermissionError("Only the owner can unarchive a project.")
+    if project.status != ProjectStatus.ARCHIVED:
+        raise ProjectStateError("This project is not archived.")
+    project.status = ProjectStatus.ACTIVE
+    project.updated_at = utc_now()
+    _audit(db, actor_id=actor.id, action="project.unarchived", project_id=project.id)
+    db.commit()
+
+
 def join_public_project(db: Session, *, project: Project, user: User) -> ProjectMember:
     if project.visibility != ProjectVisibility.PUBLIC or project.status != ProjectStatus.ACTIVE:
         raise ProjectNotFoundError("Project not found.")
@@ -457,6 +468,58 @@ def set_co_owner(db: Session, *, project: Project, actor: User, member_id: UUID)
     db.commit()
 
 
+def remove_member(
+    db: Session, *, project: Project, actor: User, member_id: UUID
+) -> None:
+    actor_membership = require_manager(db, project, actor)
+    if project.status != ProjectStatus.ACTIVE:
+        raise ProjectStateError("This project is archived.")
+    member = db.get(ProjectMember, member_id)
+    if member is None or member.project_id != project.id:
+        raise ProjectNotFoundError("Member not found.")
+    if member.role == ProjectRole.OWNER:
+        raise ProjectPermissionError("The project owner cannot be removed.")
+    if actor_membership.role == ProjectRole.CO_OWNER and member.role == ProjectRole.CO_OWNER:
+        raise ProjectPermissionError("Only the owner can remove the co-owner.")
+
+    removed_user_id = member.user_id
+    removed_role = member.role
+    db.delete(member)
+    _audit(
+        db,
+        actor_id=actor.id,
+        action="project.member_removed",
+        project_id=project.id,
+        details={
+            "user_id": str(removed_user_id),
+            "role": removed_role.value,
+            "member_id": str(member_id),
+        },
+    )
+    db.commit()
+
+
+def leave_project(db: Session, *, project: Project, user: User) -> None:
+    membership = membership_for(db, project.id, user.id)
+    if membership is None:
+        raise ProjectNotFoundError("Project not found.")
+    if project.status != ProjectStatus.ACTIVE:
+        raise ProjectStateError("This project is archived.")
+    if membership.role == ProjectRole.OWNER:
+        raise ProjectPermissionError(
+            "The owner cannot leave. Transfer the project or archive it instead."
+        )
+    db.delete(membership)
+    _audit(
+        db,
+        actor_id=user.id,
+        action="project.member_left",
+        project_id=project.id,
+        details={"user_id": str(user.id), "role": membership.role.value},
+    )
+    db.commit()
+
+
 def submit_project_contribution(
     db: Session,
     *,
@@ -523,9 +586,10 @@ def review_project_contribution(
     if contribution.user_id == reviewer.id:
         raise ProjectPermissionError("You cannot review your own payment.")
     submitter_membership = membership_for(db, project.id, contribution.user_id)
-    if submitter_membership is None:
-        raise ProjectStateError("The submitter is no longer a project member.")
-    if reviewer_membership.role == ProjectRole.CO_OWNER and submitter_membership.role != ProjectRole.OWNER:
+    submitter_role = (
+        submitter_membership.role if submitter_membership is not None else ProjectRole.MEMBER
+    )
+    if reviewer_membership.role == ProjectRole.CO_OWNER and submitter_role != ProjectRole.OWNER:
         raise ProjectPermissionError("Only the project owner reviews member payments.")
     if contribution.status != ProjectContributionStatus.PENDING:
         raise ProjectStateError("This payment has already been reviewed.")
@@ -576,6 +640,8 @@ def reverse_project_contribution(
     if project is None:
         raise ProjectNotFoundError("Payment not found.")
     require_manager(db, project, actor)
+    if project.status != ProjectStatus.ACTIVE:
+        raise ProjectStateError("This project is archived.")
     normalized_reason = reason.strip()
     if not normalized_reason or len(normalized_reason) > 1000:
         raise InvalidProjectError("A reversal reason of 1 to 1000 characters is required.")
@@ -677,6 +743,8 @@ def reverse_project_expense(
     if project is None:
         raise ProjectNotFoundError("Expense not found.")
     require_manager(db, project, actor)
+    if project.status != ProjectStatus.ACTIVE:
+        raise ProjectStateError("This project is archived.")
     normalized_reason = reason.strip()
     if not normalized_reason or len(normalized_reason) > 1000:
         raise InvalidProjectError("A reversal reason of 1 to 1000 characters is required.")

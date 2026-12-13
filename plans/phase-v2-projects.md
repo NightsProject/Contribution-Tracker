@@ -38,11 +38,23 @@ without changing v1 shared-pool behavior.
 - [x] v1 pool totals stay unchanged by project activity.
 - [x] The full test suite passes.
 
+## Follow-up increment: membership removal and unarchive
+
+- [x] Owner can remove the co-owner or any member; a co-owner can remove
+      members; the owner cannot be removed.
+- [x] Members and co-owners can leave; the owner cannot leave.
+- [x] A removed member's pending payments stay reviewable by the owner.
+- [x] Removing or leaving ends project and private file access.
+- [x] Owner can unarchive a project; archived projects refuse reversals too.
+- [x] Tests cover removal, leaving, role limits, and unarchive.
+
 ## Verification
 
-- `uv run pytest` — 70 tests pass.
+- `uv run pytest` — 74 tests pass.
 - Migration upgrade chain applied to a fresh SQLite database, including a
   username backfill check with two colliding email local parts.
+- Migration chain upgraded, downgraded, and re-upgraded on PostgreSQL 16, with
+  the same backfill check.
 
 ## Notes
 

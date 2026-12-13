@@ -49,8 +49,10 @@ from app.services.project_service import (
     invite_member,
     join_public_project,
     join_via_link,
+    leave_project,
     membership_for,
     post_project_expense,
+    remove_member,
     require_project_access,
     respond_to_invitation,
     reverse_project_contribution,
@@ -60,6 +62,7 @@ from app.services.project_service import (
     set_co_owner,
     set_join_link_active,
     submit_project_contribution,
+    unarchive_project,
 )
 from app.web import templates
 
@@ -555,6 +558,52 @@ def archive_project_route(
     return redirect_to_project(project_id, "Project archived. It is now read-only.")
 
 
+@router.post("/projects/{project_id}/unarchive")
+def unarchive_project_route(
+    project_id: UUID,
+    db: DbSession,
+    user: Annotated[User, Depends(signed_in_user)],
+    _csrf: CsrfDependency,
+) -> RedirectResponse:
+    try:
+        project = get_project(db, project_id)
+        unarchive_project(db, project=project, actor=user)
+    except ProjectError as error:
+        return redirect_to_project(project_id, str(error))
+    return redirect_to_project(project_id, "Project is active again.")
+
+
+@router.post("/projects/{project_id}/members/{member_id}/remove")
+def remove_member_route(
+    project_id: UUID,
+    member_id: UUID,
+    db: DbSession,
+    user: Annotated[User, Depends(signed_in_user)],
+    _csrf: CsrfDependency,
+) -> RedirectResponse:
+    try:
+        project = get_project(db, project_id)
+        remove_member(db, project=project, actor=user, member_id=member_id)
+    except ProjectError as error:
+        return redirect_to_project(project_id, str(error))
+    return redirect_to_project(project_id, "Member removed.")
+
+
+@router.post("/projects/{project_id}/leave")
+def leave_project_route(
+    project_id: UUID,
+    db: DbSession,
+    user: Annotated[User, Depends(signed_in_user)],
+    _csrf: CsrfDependency,
+) -> RedirectResponse:
+    try:
+        project = get_project(db, project_id)
+        leave_project(db, project=project, user=user)
+    except ProjectError as error:
+        return redirect_to_project(project_id, str(error))
+    return RedirectResponse("/projects?message=You+left+the+project.", status_code=303)
+
+
 @router.post("/projects/{project_id}/contributions", response_class=HTMLResponse, response_model=None)
 async def submit_project_contribution_route(
     project_id: UUID,
@@ -644,7 +693,9 @@ def project_contribution_proof(
         ProjectRole.OWNER,
         ProjectRole.CO_OWNER,
     }
-    if not can_manage and contribution.user_id != user.id:
+    if not can_manage and not (
+        contribution.user_id == user.id and membership is not None
+    ):
         raise HTTPException(status_code=404, detail="Proof image not found")
     if contribution.proof_file_key is None:
         raise HTTPException(status_code=404, detail="Proof image not found")

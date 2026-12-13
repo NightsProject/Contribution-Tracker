@@ -23,6 +23,12 @@
         <button type="submit" class="btn btn-ghost btn-sm">Archive project</button>
       </form>
       {% endif %}
+      {% if is_owner and project.status.value == 'ARCHIVED' %}
+      <form method="post" action="/projects/{{ project.id }}/unarchive">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-primary btn-sm">Unarchive project</button>
+      </form>
+      {% endif %}
     </div>
   </header>
 
@@ -92,7 +98,7 @@
   </section>
   {% endif %}
 
-  {% if can_manage and pending_contributions %}
+  {% if can_manage and pending_contributions and project.status.value == 'ACTIVE' %}
   <section class="card">
     <h2 class="project-section-title">Pending payments</h2>
     <div class="table-container">
@@ -159,7 +165,7 @@
             <td>
               {% if contribution.status.value == 'REJECTED' and contribution.rejection_reason %}{{ contribution.rejection_reason }}{% endif %}
               {% if contribution.status.value == 'REVERSED' and contribution.reversal_reason %}Reversed: {{ contribution.reversal_reason }}{% endif %}
-              {% if can_manage and contribution.status.value == 'APPROVED' %}
+              {% if can_manage and contribution.status.value == 'APPROVED' and project.status.value == 'ACTIVE' %}
               <details class="project-details">
                 <summary>Reverse</summary>
                 <form method="post" action="/projects/{{ project.id }}/contributions/{{ contribution.id }}/reverse" class="project-reject-form">
@@ -230,7 +236,7 @@
             <td>{% if expense.receipt_file_key %}<a href="/projects/{{ project.id }}/expenses/{{ expense.id }}/receipt" class="project-link" target="_blank" rel="noopener">View</a>{% else %}—{% endif %}</td>
             <td>
               {% if expense.status.value == 'REVERSED' and expense.reversal_reason %}Reversed: {{ expense.reversal_reason }}{% endif %}
-              {% if can_manage and expense.status.value == 'POSTED' %}
+              {% if can_manage and expense.status.value == 'POSTED' and project.status.value == 'ACTIVE' %}
               <details class="project-details">
                 <summary>Reverse</summary>
                 <form method="post" action="/projects/{{ project.id }}/expenses/{{ expense.id }}/reverse" class="project-reject-form">
@@ -269,10 +275,23 @@
             <button type="submit" class="btn btn-ghost btn-sm">{{ 'Remove co-owner' if member.role.value == 'CO_OWNER' else 'Make co-owner' }}</button>
           </form>
           {% endif %}
+          {% if can_manage and project.status.value == 'ACTIVE' and member.role.value != 'OWNER' and (is_owner or member.role.value == 'MEMBER') %}
+          <form method="post" action="/projects/{{ project.id }}/members/{{ member.id }}/remove" onsubmit="return confirm('Remove this member? Their past payments stay in the ledger.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+          </form>
+          {% endif %}
         </div>
       </div>
       {% endfor %}
     </div>
+
+    {% if membership is not none and membership.role.value != 'OWNER' and project.status.value == 'ACTIVE' %}
+    <form method="post" action="/projects/{{ project.id }}/leave" class="project-leave-form" onsubmit="return confirm('Leave this project? You will lose access until you join again.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn btn-ghost btn-sm">Leave project</button>
+    </form>
+    {% endif %}
 
     {% if can_manage and project.visibility.value == 'PRIVATE' and project.status.value == 'ACTIVE' %}
     <form method="post" action="/projects/{{ project.id }}/invitations" class="project-form project-form--inline project-invite-form">
