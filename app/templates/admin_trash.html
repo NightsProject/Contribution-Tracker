@@ -1,31 +1,81 @@
 {% extends "base.html" %}
 {% block title %}Trash · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
 {% block content %}
-<h1>Trash</h1>
-<p>Restoring an account does not reactivate it.</p>
+<div class="admin-layout">
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1 class="page-title">Trash</h1>
+    <p class="page-subtitle">Restoring an account does not reactivate it. You must set it active after restore.</p>
+  </header>
 
-<section>
-  <h2>Accounts</h2>
-  {% if accounts %}
-  <div class="table-scroll" role="region" aria-label="Trashed accounts" tabindex="0">
-    <table>
-      <thead><tr><th>Account</th><th>Trashed</th><th>Action</th></tr></thead>
-      <tbody>
-        {% for account in accounts %}
-        <tr>
-          <td>{{ account.full_name }}<br>{{ account.email }}<br><span class="muted">{{ account.role.value }} · {{ "Active" if account.is_active else "Inactive" }}</span></td>
-          <td>{{ account.trashed_at }}</td>
-          <td>
-            <form method="post" action="/admin/trash/accounts/{{ account.id }}/restore">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit">Restore account</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}<p>No accounts in trash.</p>{% endif %}
-</section>
+  <!-- Admin Tabs -->
+  <nav class="admin-tabs" aria-label="Admin sections">
+    <a href="/admin/users" class="admin-tab">Accounts</a>
+    <a href="/admin/trash" class="admin-tab active">Trash</a>
+    <a href="/admin/payment-settings" class="admin-tab">Payment settings</a>
+  </nav>
+
+  <!-- Trashed Accounts -->
+  <section class="card">
+    <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3); margin-bottom: var(--space-6);">Accounts in trash</h2>
+
+    {% if accounts %}
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Trashed</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in accounts %}
+          <tr>
+            <td>
+              <div class="admin-user-cell">
+                <div class="admin-user-avatar" aria-hidden="true">{{ account.full_name | first | upper }}</div>
+                <div class="admin-user-info">
+                  <div class="admin-user-name">{{ account.full_name }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ account.email }}</td>
+            <td>
+              <span class="role-badge role-badge--{{ account.role.value|lower }}">{{ account.role.value }}</span>
+            </td>
+            <td>
+              <span class="status-badge status-badge--{{ 'active' if account.is_active else 'inactive' }}">
+                {{ "Active" if account.is_active else "Inactive" }}
+              </span>
+            </td>
+            <td>{{ account.trashed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+              <form method="post" action="/admin/trash/accounts/{{ account.id }}/restore">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-primary btn-sm">Restore</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding: var(--space-10) var(--space-6); text-align: center; background-color: rgba(255, 255, 255, 0.02); border: var(--shadow-border); border-radius: var(--radius-card);">
+      <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 0 auto var(--space-4);">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </svg>
+      <p class="empty-state-title">Trash is empty</p>
+      <p class="empty-state-text">No accounts have been moved to trash.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

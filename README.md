@@ -8,7 +8,10 @@ account management, contribution submissions and review, private proof-image
 storage, a centralized accounting service with serialized pool updates,
 balance queries, audited posting/reversal operations, admin expense entry with
 private receipt storage, recurring expense schedule management and worker
-processing, and versioned Alembic migrations.
+processing, versioned Alembic migrations, and the version 2 project feature:
+public and private projects, memberships, invitations, join links, project
+payments with review, project expenses, and per-project balances that stay
+separate from the shared pool.
 
 ## Run locally with Docker Compose
 
@@ -87,6 +90,33 @@ instructions and QR details, and provides a paginated transaction history with
 account, type, status, text, and date filters. Administrators manage payment
 details and QR uploads from **Payment settings**; QR files are private and
 visible only to signed-in users.
+
+## Projects (version 2)
+
+Signed-in users can create a project from **Projects**. A project has one
+owner, at most one co-owner, and any number of members. Each project keeps its
+own ledger: approved project contributions minus posted project expenses. This
+balance never mixes with the shared pool.
+
+- **Public projects** appear in the project directory and on the owner's
+  public profile. Any active user can join and submit a payment.
+- **Private projects** stay out of discovery. The owner or co-owner invites a
+  username, and membership starts only after the invitee accepts. The owner can
+  also create a reusable join link and turn it off later.
+- A project payment records amount, date, reference, and optional proof. It
+  stays pending until the owner reviews it; a co-owner reviews the owner's own
+  payments. Nobody can approve their own payment.
+- The owner and co-owner post project expenses. An expense cannot exceed the
+  available project balance. Expenses and approved payments can be reversed
+  with a reason, and every change is audited.
+- The owner can archive a project. Archived projects are read-only and hidden
+  from discovery.
+- New accounts get a unique username from their email address. Users can change
+  it in **Account settings**. Usernames are used for invitations and public
+  profiles; email addresses are never shown publicly.
+
+Project proof images and receipts use the same private upload storage as v1 and
+are served only after a project-scope permission check.
 
 ## Backups and recovery
 

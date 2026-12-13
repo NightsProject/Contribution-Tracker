@@ -2,11 +2,11 @@
 
 ## Status and release boundary
 
-This folder captures the agreed product direction and proposed implementation
-for version 2. Version 1 is the current stable release and must remain
-unchanged. Version 2 work is to be developed on a separate branch based on the
-stable v1 baseline; this document does not create that branch or change
-application code.
+Implemented on the `feature/v2-projects` branch and merged into the v2 release
+line. Version 1 shared-pool behavior is unchanged; project activity lives in
+separate tables and never enters v1 accounting queries. The schema change is
+additive (migration `3c7f9a1d2e40`) and backfills a unique username for every
+existing account.
 
 The existing baseline specification remains
 [`../contribution_expense_tracker_design_document.docx`](../contribution_expense_tracker_design_document.docx).
@@ -124,7 +124,7 @@ and lifecycle explicit.
 - Every state-changing browser request uses the existing CSRF protections.
 - Only active users may discover/join projects or submit payments.
 
-## Decisions and open questions
+## Decisions and resolved questions
 
 Decision records:
 
@@ -135,43 +135,43 @@ Decision records:
 - [Private Join-Link Control](private_join_links.md)
 - [Project Payment Review](project_payment_review.md)
 - [Project Expense Ledger](project_expense_ledger.md)
+- [Project Lifecycle](project_lifecycle.md)
+- [Project Financial Visibility](project_financial_visibility.md)
 
-Resolve these policy questions before implementing the affected workflows:
+The first release resolved the earlier open questions as follows:
 
-1. What project fields are required at creation, and can a project be closed,
-   archived, or deleted?
-2. How is a co-owner selected, and can a project have more than one?
-3. Can an owner or co-owner revoke a membership or invitation, and what
-   happens to that person's pending submissions?
-4. Do public participants become members automatically, or can they submit
-   without persistent membership?
-5. How long do username invitations remain valid, and can an owner revoke
-   them?
-6. May a project have multiple join links? Does deactivation apply to all
-   links or only the selected link?
-7. Who may create, review, approve, and reverse project expenses? Should a
-   posted expense be rejected when it exceeds the available project balance?
-8. Who reviews a co-owner's own payment submission? The agreed rule covers the
-   project owner's own submission, which a co-owner reviews.
-9. Are payment instructions and QR details configured per project, inherited
-   from the app, or omitted?
-10. Are project goals, target dates, project-specific recurring expenses, and
-    member notifications in scope for the first v2 release?
+1. A project needs only a name and a visibility choice. A project can be
+   archived by its owner; it cannot be deleted, so financial history stays.
+2. A project has one owner and at most one co-owner. The owner appoints and
+   removes the co-owner from the members list.
+3. Membership is not revocable in this release. Invitations expire after 7
+   days and can be declined; only one invitation per project and user can be
+   pending.
+4. Opting in to a public project creates a persistent `MEMBER` membership.
+5. Username invitations are valid for 7 days. They are not revocable in this
+   release; a declined or expired invitation can be sent again.
+6. A project has one join link. Creating a new link replaces the old token
+   immediately, and only the owner can create, activate, or deactivate it.
+7. The owner and co-owner post and reverse project expenses. Expenses do not
+   need approval, and an expense larger than the available balance is refused.
+8. The owner reviews co-owner and member payments. A co-owner reviews the
+   owner's payments. Nobody reviews their own payment.
+9. Payment instructions are a free-text field on each project. A per-project
+   QR upload is not part of this release.
+10. Project goals, target dates, recurring project expenses, and member
+    notifications are out of scope for this release.
 
-## Implementation sequence
+## What shipped
 
-1. Confirm the open authorization, lifecycle, and expense policies above.
-2. Create the v2 branch from the stable v1 baseline.
-3. Add additive schema migrations and tests proving v1 shared-pool isolation.
-4. Implement usernames, projects, membership, invitations, and join-link
-   authorization.
-5. Implement project contribution submission, private proof access, and
-   project-owner review.
-6. Implement project expenses and per-project balance serialization according
-   to the confirmed policy.
-7. Add project discovery/profile pages, project ledger views, audit coverage,
-   and end-to-end authorization/accounting tests.
-8. Update deployment, backup, and user documentation before the v2 release.
+- `projects`, `project_members`, `project_invitations`, `project_join_links`,
+  `project_contributions`, `project_expenses`, and `project_ledger_locks`
+  tables, plus a unique `users.username`.
+- Project directory, project creation, public profile, detail page, member
+  list, invitation inbox, private join link, payment submission and review,
+  proof access, expense posting and reversal, and per-project balance.
+- Project-scoped authorization on every page, mutation, proof, and receipt.
+- Tests for discovery, privacy, invitations, join links, self-review, the
+  owner/co-owner review split, expense limits, and v1 shared-pool isolation.
 
 ## Minimum acceptance criteria
 

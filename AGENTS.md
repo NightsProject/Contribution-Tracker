@@ -12,6 +12,7 @@
 - This is a FastAPI application using Jinja2 templates, SQLAlchemy, PostgreSQL, and Alembic migrations.
 - Follow existing application patterns and keep financial amounts as integer centavos.
 - Treat user-submitted proof, receipt, and payment QR files as private; preserve the existing authorization checks for access.
+- Version 2 adds project-scoped tables (`projects`, `project_members`, `project_invitations`, `project_join_links`, `project_contributions`, `project_expenses`, `project_ledger_locks`) and a unique `users.username`. Project money must never enter the v1 shared-pool queries or totals. Design records live in `docs/design/v2/`.
 
 ## Validation
 

@@ -1,45 +1,94 @@
 {% extends "base.html" %}
 {% block title %}My contributions · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/contributions.css">{% endblock %}
 {% block content %}
-<h1>My contributions</h1>
-{% if submitted %}<p role="status">Contribution submitted for administrator confirmation.</p>{% endif %}
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<!-- Page Header -->
+<header class="page-header">
+  <h1 class="page-title">My contributions</h1>
+  <p class="page-subtitle">Submit new contributions and track your submission history.</p>
+</header>
 
-<section>
-  <h2>Submit a contribution</h2>
-  <form method="post" action="/contributions" enctype="multipart/form-data">
+<!-- Alerts -->
+{% if submitted %}
+<div class="alert alert-success" style="margin-bottom: var(--space-6);" role="status">
+  Contribution submitted for administrator confirmation.
+</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error" style="margin-bottom: var(--space-6);" role="alert">
+  {{ error }}
+</div>
+{% endif %}
+
+<!-- Submit Contribution Form -->
+<section class="card" style="margin-bottom: var(--space-8);">
+  <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3); margin-bottom: var(--space-6);">Submit a contribution</h2>
+  <form method="post" action="/contributions" enctype="multipart/form-data" class="form-group">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label for="amount">Amount (PHP)</label>
-    <input id="amount" name="amount" type="number" min="0.01" max="{{ max_amount_php }}" step="0.01" inputmode="decimal" required>
-    <label for="reference">Payment reference</label>
-    <input id="reference" name="payment_reference" maxlength="200" required>
-    <label for="payment-date">Payment date</label>
-    <input id="payment-date" name="payment_date" type="date" required>
-    <label for="proof">Proof image (optional; JPEG, PNG, or WebP, up to {{ max_upload_size }})</label>
-    <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,image/webp">
-    <button type="submit">Submit for confirmation</button>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="amount" class="form-label">Amount (PHP)</label>
+        <input type="number" id="amount" name="amount" min="0.01" max="{{ max_amount_php }}" step="0.01" inputmode="decimal" required class="form-input" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label for="payment-date" class="form-label">Payment date</label>
+        <input type="date" id="payment-date" name="payment_date" required class="form-input">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="reference" class="form-label">Payment reference</label>
+      <input type="text" id="reference" name="payment_reference" maxlength="200" required class="form-input" placeholder="e.g., GCASH-123456789">
+    </div>
+
+    <div class="form-group">
+      <label for="proof" class="form-label">Proof image <span style="color: var(--color-text-quaternary); font-weight: 400;">(optional; JPEG, PNG, or WebP, up to {{ max_upload_size }})</span></label>
+      <input type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp" class="form-input">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Submit for confirmation</button>
+    </div>
   </form>
 </section>
 
+<!-- Submission History -->
 <section>
-  <h2>Submission history</h2>
+  <header class="contributions-header">
+    <div>
+      <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3);">Submission history</h2>
+    </div>
+  </header>
+
   {% if contributions %}
-  <div class="table-scroll" role="region" aria-label="Contribution submission history" tabindex="0">
-    <table>
-      <thead><tr><th>Submitted</th><th>Payment date</th><th>Reference</th><th>Amount</th><th>Status</th><th>Details</th></tr></thead>
+  <div class="table-responsive">
+    <table class="contributions-table">
+      <thead>
+        <tr>
+          <th>Submitted</th>
+          <th>Payment date</th>
+          <th>Reference</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Proof</th>
+        </tr>
+      </thead>
       <tbody>
         {% for contribution in contributions %}
         <tr>
-          <td>{{ format_timestamp(contribution.created_at) }}</td>
+          <td class="col-date">{{ format_timestamp(contribution.created_at) }}</td>
           <td>{{ contribution.payment_date }}</td>
           <td>{{ contribution.payment_reference }}</td>
-          <td>₱{{ format_amount(contribution.amount_centavos) }}</td>
+          <td class="col-amount mono">₱{{ format_amount(contribution.amount_centavos) }}</td>
           <td>
-            {{ contribution.status.value }}
-            {% if contribution.void_reason %}<br><span class="muted">Reason: {{ contribution.void_reason }}</span>{% endif %}
+            <span class="status-badge status-badge--{{ contribution.status.value|lower }}">{{ contribution.status.value }}</span>
+            {% if contribution.void_reason %}<br><span style="font-size: var(--text-caption); color: var(--color-text-quaternary);">Reason: {{ contribution.void_reason }}</span>{% endif %}
           </td>
           <td>
-            {% if contribution.proof_file_key %}<a href="/contributions/{{ contribution.id }}/proof">View proof</a>{% endif %}
+            {% if contribution.proof_file_key %}
+            <a href="/contributions/{{ contribution.id }}/proof" class="btn btn-subtle btn-sm">View proof</a>
+            {% else %}<span style="color: var(--color-text-quaternary); font-size: var(--text-caption);">—</span>{% endif %}
           </td>
         </tr>
         {% endfor %}
@@ -47,7 +96,14 @@
     </table>
   </div>
   {% else %}
-  <p>No contribution submissions yet.</p>
+  <div class="empty-state" style="padding: var(--space-10) var(--space-6); text-align: center; background-color: rgba(255, 255, 255, 0.02); border: var(--shadow-border); border-radius: var(--radius-card);">
+    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 0 auto var(--space-4);">
+      <path d="M9 11l3 3L22 4"/>
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+    </svg>
+    <p class="empty-state-title">No contribution submissions yet</p>
+    <p class="empty-state-text">Submit your first contribution using the form above.</p>
+  </div>
   {% endif %}
 </section>
 {% endblock %}

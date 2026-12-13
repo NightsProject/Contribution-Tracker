@@ -6,7 +6,7 @@ def test_health_endpoint(client) -> None:
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
     assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
-    assert "script-src 'none'" in response.headers["content-security-policy"]
+    assert "script-src 'self'" in response.headers["content-security-policy"]
     assert "style-src 'self'" in response.headers["content-security-policy"]
     assert "'unsafe-inline'" not in response.headers["content-security-policy"]
     assert "strict-transport-security" not in response.headers
@@ -36,6 +36,8 @@ def test_root_serves_landing_page(client) -> None:
     assert "Contribute" in response.text
     assert "Transaction History" in response.text
     assert "Sign in" in response.text
+    assert 'id="menu-toggle"' not in response.text
+    assert 'id="sidebar"' not in response.text
 
 
 def test_shared_stylesheet_is_served_with_css_content_type(client) -> None:

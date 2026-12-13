@@ -1,0 +1,337 @@
+/* Admin Pages Styles */
+
+@import './linear-base.css';
+
+/* === Admin Layout === */
+.admin-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.admin-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-8);
+}
+
+.admin-title {
+  font-size: var(--text-h1);
+  font-weight: 400;
+  letter-spacing: var(--tracking-h1);
+  color: var(--color-text-primary);
+}
+
+.admin-subtitle {
+  font-size: var(--text-body-lg);
+  color: var(--color-text-tertiary);
+}
+
+/* === Admin Tabs === */
+.admin-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  background-color: rgba(255, 255, 255, 0.03);
+  border: var(--shadow-border-subtle);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1);
+  margin-bottom: var(--space-6);
+}
+
+.admin-tab {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-body-sm);
+  font-weight: 510;
+  color: var(--color-text-tertiary);
+  background: none;
+  border: none;
+  border-radius: var(--radius-standard);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.admin-tab:hover {
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.admin-tab.active {
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.admin-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.admin-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-2);
+  margin-left: var(--space-2);
+  font-size: var(--text-tiny);
+  font-weight: 510;
+  color: var(--color-text-quaternary);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: var(--shadow-border-subtle);
+  border-radius: var(--radius-pill);
+}
+.admin-tab.active .admin-tab-count {
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border-standard);
+}
+
+/* === Admin Stats === */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.admin-stat-card {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: var(--shadow-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  transition: all var(--transition-fast);
+}
+.admin-stat-card:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.admin-stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.admin-stat-title {
+  font-size: var(--text-caption-lg);
+  font-weight: 510;
+  color: var(--color-text-tertiary);
+  letter-spacing: var(--tracking-caption-lg);
+}
+
+.admin-stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-standard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.admin-stat-icon--users { background-color: rgba(113, 112, 255, 0.15); color: var(--color-accent-violet); }
+.admin-stat-icon--contributions { background-color: rgba(16, 185, 129, 0.15); color: var(--color-success-emerald); }
+.admin-stat-icon--expenses { background-color: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+.admin-stat-icon--groups { background-color: rgba(10, 114, 239, 0.15); color: #0a72ef; }
+
+.admin-stat-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-h2);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+
+/* === Admin Tables === */
+.admin-table-container {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: var(--shadow-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: var(--space-4) var(--space-5);
+  text-align: left;
+  border-bottom: 1px solid var(--color-line-tertiary);
+}
+
+.admin-table th {
+  font-weight: 510;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-caption-lg);
+  letter-spacing: var(--tracking-caption-lg);
+  background-color: var(--color-bg-surface);
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:hover td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-table td {
+  font-size: var(--text-body-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Status badges in admin */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: 510;
+}
+.status-badge--active { background-color: rgba(16, 185, 129, 0.15); color: var(--color-success-emerald); }
+.status-badge--inactive { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.status-badge--pending { background-color: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+.status-badge--admin { background-color: rgba(113, 112, 255, 0.15); color: var(--color-accent-violet); }
+
+/* User cell */
+.admin-user-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.admin-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-brand-indigo);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-caption);
+  font-weight: 590;
+}
+.admin-user-name { font-weight: 510; color: var(--color-text-primary); }
+.admin-user-email { font-size: var(--text-caption); color: var(--color-text-quaternary); }
+
+/* Action buttons */
+.admin-action-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-standard);
+  color: var(--color-text-quaternary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.admin-action-btn:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-primary);
+}
+.admin-action-btn.delete:hover {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+.admin-action-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Admin Pagination (reuses .pagination) */
+
+/* === Admin Modal === */
+/* Reuses .modal from contributions.css */
+
+/* === Admin Form in Modal === */
+.admin-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.admin-modal-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .admin-modal-form .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Role selector */
+.role-selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: rgba(255, 255, 255, 0.02);
+  border: var(--shadow-border-subtle);
+  border-radius: var(--radius-standard);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.role-option:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: var(--color-border-standard);
+}
+.role-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent-violet);
+}
+.role-option label {
+  flex: 1;
+  cursor: pointer;
+  font-size: var(--text-body-sm);
+  color: var(--color-text-secondary);
+}
+.role-option input:checked + label {
+  color: var(--color-text-primary);
+  font-weight: 510;
+}
+
+/* === Responsive === */
+@media (max-width: 1024px) {
+  .admin-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding: var(--space-1);
+    border-radius: var(--radius-card);
+  }
+
+  .admin-tab {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .admin-table th:nth-child(n+5),
+  .admin-table td:nth-child(n+5) {
+    display: none;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

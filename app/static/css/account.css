@@ -1,0 +1,315 @@
+/* Account Settings Page Styles */
+
+@import './linear-base.css';
+
+/* === Account Layout === */
+.account-layout {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.account-header {
+  margin-bottom: var(--space-8);
+}
+
+.account-title {
+  font-size: var(--text-h1);
+  font-weight: 400;
+  letter-spacing: var(--tracking-h1);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.account-subtitle {
+  font-size: var(--text-body-lg);
+  color: var(--color-text-tertiary);
+}
+
+/* === Sections === */
+.account-section {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: var(--shadow-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.account-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-line-tertiary);
+}
+
+.account-section-title {
+  font-size: var(--text-h3);
+  font-weight: 590;
+  letter-spacing: var(--tracking-h3);
+  color: var(--color-text-primary);
+}
+
+.account-section-desc {
+  font-size: var(--text-body-sm);
+  color: var(--color-text-tertiary);
+  margin-top: var(--space-1);
+}
+
+/* Danger Zone */
+.account-section--danger {
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.account-section--danger .account-section-title {
+  color: #ef4444;
+}
+.account-section--danger .account-section-header {
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* === Profile Form === */
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.profile-form .form-group { margin-bottom: 0; }
+
+.profile-form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .profile-form .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.profile-avatar-preview {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-brand-indigo);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 590;
+  flex-shrink: 0;
+}
+
+.profile-avatar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* === Password Form === */
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.password-form .form-group { margin-bottom: 0; }
+
+.password-requirements {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: var(--shadow-border-subtle);
+  border-radius: var(--radius-standard);
+  padding: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.password-requirements-title {
+  font-size: var(--text-caption-lg);
+  font-weight: 510;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-3);
+}
+
+.password-requirements-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.password-req {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--color-text-quaternary);
+}
+.password-req.met {
+  color: var(--color-success-emerald);
+}
+.password-req-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* === Danger Zone Actions === */
+.danger-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.danger-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background-color: rgba(255, 255, 255, 0.02);
+  border: var(--shadow-border-subtle);
+  border-radius: var(--radius-standard);
+  transition: all var(--transition-fast);
+}
+.danger-action:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.danger-action-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.danger-action-title {
+  font-size: var(--text-body-sm);
+  font-weight: 510;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.danger-action-desc {
+  font-size: var(--text-caption);
+  color: var(--color-text-quaternary);
+}
+
+.danger-action-btn {
+  flex-shrink: 0;
+}
+
+.danger-action-btn .btn {
+  background-color: transparent;
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.danger-action-btn .btn:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+/* Account deletion confirmation modal */
+body.modal-open { overflow: hidden; }
+.modal-overlay .modal { width: min(32rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow-y: auto; }
+.modal .modal-body { padding: var(--space-5); }
+.modal .modal-footer { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
+.btn-danger-confirm { color: #fff; background: #b42332; border-color: #b42332; }
+.btn-danger-confirm:hover { color: #fff; background: #d92d3e; border-color: #d92d3e; }
+
+/* Delete confirmation modal specific */
+.delete-confirm-text {
+  font-size: var(--text-body-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.delete-confirm-input {
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+
+.delete-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-standard);
+  color: #ef4444;
+  font-size: var(--text-body-sm);
+}
+.delete-warning-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* === Form Actions === */
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line-tertiary);
+  margin-top: var(--space-2);
+}
+
+/* === Success/Error Messages === */
+.account-message {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  border: var(--shadow-border);
+  font-size: var(--text-body-sm);
+  margin-bottom: var(--space-5);
+}
+.account-message--success {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: var(--color-success-emerald);
+}
+.account-message--error {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* === Responsive === */
+@media (max-width: 640px) {
+  .account-section {
+    padding: var(--space-4);
+  }
+
+  .danger-action {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .danger-action-btn {
+    width: 100%;
+  }
+
+  .danger-action-btn .btn {
+    width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+}

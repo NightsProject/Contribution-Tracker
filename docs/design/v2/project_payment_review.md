@@ -27,11 +27,14 @@ their own submission.
 - Commit approval and its audit event atomically; serialize balance-changing
   approval with other operations on the same project.
 
-## Open questions
+## Resolved in this release
 
-- Who reviews a co-owner's own payment submission.
-- Whether a global administrator has a documented emergency-review role.
-- Whether members can see other contributors' references, proof, and
-  rejection details or only aggregate/project-visible information.
-- Whether there are any project-specific payment limits or duplicate-reference
-  rules.
+- The owner reviews member and co-owner payments. A co-owner reviews the
+  owner's payments. Nobody reviews their own payment.
+- There is no administrator emergency review path. A global administrator has
+  no automatic project access.
+- Members see every approved payment and their own pending, rejected, or
+  reversed payments. Owners and co-owners see every payment in the project.
+  Proof images are visible to the submitter and to the owner/co-owner only.
+- No project-specific payment limits or duplicate-reference rule is enforced in
+  this release beyond the positive-amount and date checks.

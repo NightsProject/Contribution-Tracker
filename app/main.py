@@ -13,6 +13,7 @@ from app.routes import (
     expenses,
     payment_settings,
     public,
+    projects,
     recurring_expenses,
     trash,
 )
@@ -31,7 +32,7 @@ async def add_security_headers(request: Request, call_next):
         "Content-Security-Policy",
         "default-src 'self'; base-uri 'self'; form-action 'self'; "
         "frame-ancestors 'none'; object-src 'none'; img-src 'self'; "
-        "style-src 'self'; script-src 'none'",
+        "style-src 'self'; script-src 'self'",
     )
     if get_settings().session_cookie_secure:
         response.headers.setdefault(
@@ -50,6 +51,7 @@ app.mount(
 app.include_router(auth.router)
 app.include_router(public.router)
 app.include_router(dashboard.router)
+app.include_router(projects.router)
 app.include_router(contributions.router)
 app.include_router(expenses.router)
 app.include_router(payment_settings.router)

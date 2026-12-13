@@ -1,120 +1,220 @@
 {% extends "base.html" %}
 {% block title %}Dashboard · {{ app_name }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
 {% block content %}
-<section class="dashboard-welcome">
-  <h1>Dashboard</h1>
-  <p>Welcome, <strong>{{ user.full_name }}</strong>.</p>
+<!-- Page Header -->
+<header class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-subtitle">Welcome back, <strong>{{ user.full_name }}</strong>. Here's an overview of your pool.</p>
+</header>
+
+<!-- Stats Cards -->
+<section aria-label="Pool summary" class="dashboard-grid">
+  <article class="stat-card">
+    <header class="stat-card-header">
+      <h2 class="stat-card-title">Available Balance</h2>
+      <div class="stat-card-icon stat-card-icon--green" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+    </header>
+    <div class="stat-card-value mono">₱{{ format_amount(balance.available_centavos) }}</div>
+  </article>
+
+  <article class="stat-card">
+    <header class="stat-card-header">
+      <h2 class="stat-card-title">Approved Contributions</h2>
+      <div class="stat-card-icon stat-card-icon--violet" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+    </header>
+    <div class="stat-card-value mono">₱{{ format_amount(approved_total) }}</div>
+  </article>
+
+  <article class="stat-card">
+    <header class="stat-card-header">
+      <h2 class="stat-card-title">Posted Expenses</h2>
+      <div class="stat-card-icon stat-card-icon--orange" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10.5H1"/>
+          <path d="M17 10.5H23"/>
+          <path d="M9 4.5V2.5"/>
+          <path d="M15 4.5V2.5"/>
+          <path d="M6 16v-1"/>
+          <path d="M18 16v-1"/>
+          <path d="M12 2.5V1"/>
+          <path d="M12 21.5V23"/>
+          <path d="M4.22 4.22 2.83 2.83"/>
+          <path d="M21.17 21.17 19.78 19.78"/>
+          <path d="M21.17 4.22 19.78 2.83"/>
+          <path d="M4.22 21.17 2.83 19.78"/>
+        </svg>
+      </div>
+    </header>
+    <div class="stat-card-value mono">₱{{ format_amount(posted_total) }}</div>
+  </article>
+
+  <article class="stat-card">
+    <header class="stat-card-header">
+      <h2 class="stat-card-title">Contributors</h2>
+      <div class="stat-card-icon stat-card-icon--blue" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+    </header>
+    <p class="stat-card-value mono">{{ contributor_count }}</p>
+  </article>
 </section>
 
-<section aria-label="Pool summary" class="dashboard-summary">
-  <h2>Pool summary</h2>
-  <div class="summary-grid">
-    <article class="card summary-card--balance">
-      <h3>Available balance</h3>
-      <p>₱{{ format_amount(balance.available_centavos) }}</p>
-    </article>
-    <article class="card">
-      <h3>Approved contributions</h3>
-      <p>₱{{ format_amount(approved_total) }}</p>
-    </article>
-    <article class="card">
-      <h3>Posted expenses</h3>
-      <p>₱{{ format_amount(posted_total) }}</p>
-    </article>
-    <article class="card">
-      <h3>Contributors</h3>
-      <p>{{ contributor_count }}</p>
-    </article>
-  </div>
-</section>
-
-<section class="dashboard-actions">
-  <h2>Quick actions</h2>
-  <div class="action-links">
-    <a href="/contributions" class="action-link">
-      <span class="action-link-label">Submit contribution</span>
-      <span class="action-link-desc">Record a new payment</span>
+<!-- Quick Actions -->
+<section class="quick-actions">
+  <h2 class="quick-actions-title">Quick Actions</h2>
+  <div class="quick-actions-grid">
+    <a href="/contributions" class="quick-action-btn">
+      <div class="quick-action-icon quick-action-icon--violet" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      <span class="quick-action-label">Submit contribution</span>
+      <span class="quick-action-desc">Record a new payment</span>
     </a>
-    <a href="/expenses" class="action-link">
-      <span class="action-link-label">Log expense</span>
-      <span class="action-link-desc">Record a new expense</span>
+    <a href="/expenses" class="quick-action-btn">
+      <div class="quick-action-icon quick-action-icon--green" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10.5H1"/>
+          <path d="M17 10.5H23"/>
+          <path d="M9 4.5V2.5"/>
+          <path d="M15 4.5V2.5"/>
+          <path d="M6 16v-1"/>
+          <path d="M18 16v-1"/>
+          <path d="M12 2.5V1"/>
+          <path d="M12 21.5V23"/>
+          <path d="M4.22 4.22 2.83 2.83"/>
+          <path d="M21.17 21.17 19.78 19.78"/>
+          <path d="M21.17 4.22 19.78 2.83"/>
+          <path d="M4.22 21.17 2.83 19.78"/>
+        </svg>
+      </div>
+      <span class="quick-action-label">Log expense</span>
+      <span class="quick-action-desc">Record a new expense</span>
     </a>
     {% if payment_settings and payment_settings.payment_method %}
-    <a href="#payment-info" class="action-link">
-      <span class="action-link-label">Payment details</span>
-      <span class="action-link-desc">View contribution instructions</span>
+    <a href="#payment-info" class="quick-action-btn">
+      <div class="quick-action-icon quick-action-icon--blue" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+          <line x1="16" y1="16" x2="16.01" y2="16"/>
+          <line x1="8" y1="16" x2="8.01" y2="16"/>
+        </svg>
+      </div>
+      <span class="quick-action-label">Payment details</span>
+      <span class="quick-action-desc">View contribution instructions</span>
     </a>
     {% endif %}
   </div>
 </section>
 
-<section aria-label="Payment information" id="payment-info">
-  <h2>How to contribute</h2>
+<!-- Payment Information -->
+<section aria-label="Payment information" id="payment-info" class="card" style="margin-bottom: var(--space-8);">
+  <h2 style="font-size: var(--text-h3); font-weight: 590; letter-spacing: var(--tracking-h3); margin-bottom: var(--space-4);">How to contribute</h2>
   {% if payment_settings %}
-    {% if payment_settings.payment_method %}<p><strong>Method:</strong> {{ payment_settings.payment_method }}</p>{% endif %}
-    {% if payment_settings.account_name %}<p><strong>Account name:</strong> {{ payment_settings.account_name }}</p>{% endif %}
-    {% if payment_settings.account_identifier %}<p><strong>Account:</strong> {{ payment_settings.account_identifier }}</p>{% endif %}
-    {% if payment_settings.instructions %}<p class="instructions">{{ payment_settings.instructions }}</p>{% endif %}
-    {% if payment_settings.qr_file_key %}
-      <p><img src="/admin/payment-settings/qr" alt="Payment QR code" width="240" height="240"></p>
-    {% endif %}
+    <div style="display: grid; gap: var(--space-3);">
+      {% if payment_settings.payment_method %}
+      <p><strong>Method:</strong> {{ payment_settings.payment_method }}</p>
+      {% endif %}
+      {% if payment_settings.account_name %}
+      <p><strong>Account name:</strong> {{ payment_settings.account_name }}</p>
+      {% endif %}
+      {% if payment_settings.account_identifier %}
+      <p><strong>Account:</strong> {{ payment_settings.account_identifier }}</p>
+      {% endif %}
+      {% if payment_settings.instructions %}
+      <p class="instructions" style="color: var(--color-text-tertiary); font-size: var(--text-body-sm);">{{ payment_settings.instructions }}</p>
+      {% endif %}
+      {% if payment_settings.qr_file_key %}
+      <p><img src="/admin/payment-settings/qr" alt="Payment QR code" width="240" height="240" style="border-radius: var(--radius-standard); border: var(--shadow-border);"></p>
+      {% endif %}
+    </div>
   {% else %}
-    <p class="muted">Payment instructions have not been configured yet.</p>
+    <p class="muted" style="color: var(--color-text-quaternary);">Payment instructions have not been configured yet.</p>
   {% endif %}
-  <p><a href="/contributions">Submit a contribution or review your submissions.</a></p>
+  <p style="margin-top: var(--space-4);"><a href="/contributions" style="color: var(--color-accent-violet);">Submit a contribution or review your submissions.</a></p>
 </section>
 
-<section class="dashboard-transactions">
-  <header class="transactions-header">
-    <h2>Transaction history</h2>
-    <a href="/contributions" class="btn-secondary">View my contributions</a>
+<!-- Transaction History -->
+<section class="activity-section">
+  <header class="activity-header">
+    <h2 class="activity-title">Transaction History</h2>
+    <a href="/contributions" class="btn btn-ghost btn-sm">View my contributions</a>
   </header>
 
-  {% if transaction_action == "voided" %}<p role="status">Contribution voided. Its reason is recorded and it did not affect the pool balance.</p>{% endif %}
-  {% if transaction_action == "refunded" %}<p role="status">Contribution refund recorded and reversed in the ledger. Process any actual payment refund separately.</p>{% endif %}
-  {% if transaction_action == "expense_reversed" %}<p role="status">Expense reversed. Its reason is recorded.</p>{% endif %}
-  {% if user.role.value == "ADMIN" %}<p class="muted">These actions record ledger corrections; they do not send or return money.</p>{% endif %}
+  {% if transaction_action == "voided" %}
+  <div class="alert alert-info" style="margin: var(--space-4) var(--space-6);">Contribution voided. Its reason is recorded and it did not affect the pool balance.</div>
+  {% endif %}
+  {% if transaction_action == "refunded" %}
+  <div class="alert alert-info" style="margin: var(--space-4) var(--space-6);">Contribution refund recorded and reversed in the ledger. Process any actual payment refund separately.</div>
+  {% endif %}
+  {% if transaction_action == "expense_reversed" %}
+  <div class="alert alert-info" style="margin: var(--space-4) var(--space-6);">Expense reversed. Its reason is recorded.</div>
+  {% endif %}
+  {% if user.role.value == "ADMIN" %}
+  <p style="padding: 0 var(--space-6); font-size: var(--text-caption); color: var(--color-text-quaternary);">These actions record ledger corrections; they do not send or return money.</p>
+  {% endif %}
 
-  <form class="filter-form" method="get" action="/dashboard">
-    <div class="field">
-      <label for="search">Search</label>
-      <input id="search" name="q" value="{{ filters.q }}" placeholder="Account, reference, description">
+  <!-- Filters -->
+  <form class="filters" method="get" action="/dashboard" style="margin: var(--space-4) var(--space-6);">
+    <div class="filter-group">
+      <label class="filter-label" for="search">Search</label>
+      <input type="search" id="search" name="q" value="{{ filters.q }}" placeholder="Account, reference, description" class="form-input" style="min-width: 200px;">
     </div>
-    <div class="field">
-      <label for="account">Account</label>
-      <input id="account" name="account" value="{{ filters.account }}" placeholder="Account name">
+    <div class="filter-group">
+      <label class="filter-label" for="account">Account</label>
+      <input type="text" id="account" name="account" value="{{ filters.account }}" placeholder="Account name" class="form-input" style="min-width: 160px;">
     </div>
-    <div class="field">
-      <label for="type">Type</label>
-      <select id="type" name="type">
-      <option value="">All</option>
-      <option value="contribution" {% if filters.type == "contribution" %}selected{% endif %}>Contributions</option>
-      <option value="expense" {% if filters.type == "expense" %}selected{% endif %}>Expenses</option>
+    <div class="filter-group">
+      <label class="filter-label" for="type">Type</label>
+      <select id="type" name="type" class="filter-select">
+        <option value="">All</option>
+        <option value="contribution" {% if filters.type == "contribution" %}selected{% endif %}>Contributions</option>
+        <option value="expense" {% if filters.type == "expense" %}selected{% endif %}>Expenses</option>
       </select>
     </div>
-    <div class="field">
-      <label for="status">Status</label>
-      <select id="status" name="status">
-      <option value="">All</option>
-      {% for status in ["PENDING", "APPROVED", "REJECTED", "VOIDED", "REVERSED", "POSTED"] %}
-      <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
-      {% endfor %}
+    <div class="filter-group">
+      <label class="filter-label" for="status">Status</label>
+      <select id="status" name="status" class="filter-select">
+        <option value="">All</option>
+        {% for status in ["PENDING", "APPROVED", "REJECTED", "VOIDED", "REVERSED", "POSTED"] %}
+        <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
       </select>
     </div>
-    <div class="field">
-      <label for="from-date">From</label>
-      <input id="from-date" name="from_date" type="date" value="{{ filters.from_date }}">
+    <div class="filter-group date-range">
+      <label class="filter-label" for="from-date">From</label>
+      <input type="date" id="from-date" name="from_date" value="{{ filters.from_date }}" class="date-input">
     </div>
-    <div class="field">
-      <label for="to-date">To</label>
-      <input id="to-date" name="to_date" type="date" value="{{ filters.to_date }}">
+    <div class="filter-group date-range">
+      <label class="filter-label" for="to-date">To</label>
+      <input type="date" id="to-date" name="to_date" value="{{ filters.to_date }}" class="date-input">
     </div>
-    <button type="submit">Filter</button>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
   </form>
 
+  <!-- Transaction Table -->
   {% if transactions %}
-  <div class="table-scroll" role="region" aria-label="Transaction history" tabindex="0">
-    <table>
+  <div class="table-responsive">
+    <table class="contributions-table">
       <thead>
         <tr>
           <th>Date</th>
@@ -129,39 +229,40 @@
       <tbody>
         {% for transaction in transactions %}
         <tr>
-          <td>{{ format_timestamp(transaction.event_at) }}</td>
+          <td class="col-date">{{ format_timestamp(transaction.event_at) }}</td>
           <td>{{ transaction.account }}</td>
-          <td><span class="type-badge type-badge--{{ transaction.type|lower }}">{{ transaction.type }}</span></td>
           <td>
-            {{ transaction.description }}
-            {% if transaction.reason %}<br><span class="muted reason">Reason: {{ transaction.reason }}</span>{% endif %}
+            <span class="type-badge type-badge--{{ transaction.type|lower }}">{{ transaction.type }}</span>
           </td>
-          <td class="amount {% if transaction.amount_centavos < 0 %}amount--negative{% else %}amount--positive{% endif %}">
+          <td class="col-description">
+            {{ transaction.description }}
+            {% if transaction.reason %}<br><span class="muted reason" style="font-size: var(--text-caption); color: var(--color-text-quaternary);">Reason: {{ transaction.reason }}</span>{% endif %}
+          </td>
+          <td class="col-amount mono {% if transaction.amount_centavos < 0 %}amount-negative{% else %}amount-positive{% endif %}">
             {% if transaction.amount_centavos < 0 %}−{% else %}+{% endif %}₱{{ format_amount(transaction.amount_centavos|abs) }}
           </td>
-          <td><span class="status-badge status-badge--{{ transaction.status|lower }}">{{ transaction.status }}</span></td>
-          {% if user.role.value == "ADMIN" %}
           <td>
+            <span class="status-badge status-badge--{{ transaction.status|lower }}">{{ transaction.status }}</span>
+          </td>
+          {% if user.role.value == "ADMIN" %}
+          <td class="col-actions">
             {% if transaction.type == "contribution" and transaction.status == "PENDING" %}
-            <form method="post" action="/admin/contributions/{{ transaction.id }}/void" class="inline">
+            <form method="post" action="/admin/contributions/{{ transaction.id }}/void" class="inline" style="display: flex; gap: var(--space-2);">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label for="reason-{{ transaction.id }}">Void reason</label>
-              <input id="reason-{{ transaction.id }}" name="reason" maxlength="1000" required placeholder="Reason for voiding">
-              <button type="submit" class="btn-danger">Void</button>
+              <input type="text" name="reason" maxlength="1000" required placeholder="Reason for voiding" class="form-input" style="min-width: 180px; padding: var(--space-1) var(--space-2); font-size: var(--text-caption);">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">Void</button>
             </form>
             {% elif transaction.type == "contribution" and transaction.status == "APPROVED" %}
-            <form method="post" action="/admin/contributions/{{ transaction.id }}/refund" class="inline">
+            <form method="post" action="/admin/contributions/{{ transaction.id }}/refund" class="inline" style="display: flex; gap: var(--space-2);">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label for="reason-{{ transaction.id }}">Refund reason</label>
-              <input id="reason-{{ transaction.id }}" name="reason" maxlength="1000" required placeholder="Reason for refund">
-              <button type="submit" class="btn-danger">Refund</button>
+              <input type="text" name="reason" maxlength="1000" required placeholder="Reason for refund" class="form-input" style="min-width: 180px; padding: var(--space-1) var(--space-2); font-size: var(--text-caption);">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">Refund</button>
             </form>
             {% elif transaction.type == "expense" and transaction.status == "POSTED" %}
-            <form method="post" action="/admin/expenses/{{ transaction.id }}/reverse" class="inline">
+            <form method="post" action="/admin/expenses/{{ transaction.id }}/reverse" class="inline" style="display: flex; gap: var(--space-2);">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label for="reason-{{ transaction.id }}">Reversal reason</label>
-              <input id="reason-{{ transaction.id }}" name="reason" maxlength="1000" required placeholder="Reason for reversal">
-              <button type="submit" class="btn-danger">Reverse</button>
+              <input type="text" name="reason" maxlength="1000" required placeholder="Reason for reversal" class="form-input" style="min-width: 180px; padding: var(--space-1) var(--space-2); font-size: var(--text-caption);">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">Reverse</button>
             </form>
             {% endif %}
           </td>
@@ -172,17 +273,29 @@
     </table>
   </div>
   {% else %}
-  <p class="empty-state">No transactions match the selected filters.</p>
+  <div class="table-empty">
+    <svg class="table-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+    </svg>
+    <p class="table-empty-title">No transactions found</p>
+    <p class="table-empty-text">No transactions match the selected filters. Try adjusting your search criteria.</p>
+    <a href="/dashboard" class="btn btn-ghost btn-sm" style="margin-top: var(--space-3);">Clear filters</a>
+  </div>
   {% endif %}
 
-  <p class="pagination-info">Page {{ page }} of {{ page_count }} · {{ total_transactions }} transactions</p>
+  <!-- Pagination -->
+  {% if page_count > 1 %}
   <nav aria-label="Transaction pages" class="pagination">
+    <span class="pagination-info">Page {{ page }} of {{ page_count }} · {{ total_transactions }} transactions</span>
     {% if page > 1 %}
-    <a href="/dashboard?page={{ page - 1 }}&q={{ filters.q|urlencode }}&account={{ filters.account|urlencode }}&type={{ filters.type|urlencode }}&status={{ filters.status|urlencode }}&from_date={{ filters.from_date|urlencode }}&to_date={{ filters.to_date|urlencode }}">Previous</a>
+    <a href="/dashboard?page={{ page - 1 }}&q={{ filters.q|urlencode }}&account={{ filters.account|urlencode }}&type={{ filters.type|urlencode }}&status={{ filters.status|urlencode }}&from_date={{ filters.from_date|urlencode }}&to_date={{ filters.to_date|urlencode }}" class="pagination-btn">Previous</a>
     {% endif %}
     {% if page < page_count %}
-    <a href="/dashboard?page={{ page + 1 }}&q={{ filters.q|urlencode }}&account={{ filters.account|urlencode }}&type={{ filters.type|urlencode }}&status={{ filters.status|urlencode }}&from_date={{ filters.from_date|urlencode }}&to_date={{ filters.to_date|urlencode }}">Next</a>
+    <a href="/dashboard?page={{ page + 1 }}&q={{ filters.q|urlencode }}&account={{ filters.account|urlencode }}&type={{ filters.type|urlencode }}&status={{ filters.status|urlencode }}&from_date={{ filters.from_date|urlencode }}&to_date={{ filters.to_date|urlencode }}" class="pagination-btn">Next</a>
     {% endif %}
   </nav>
+  {% endif %}
 </section>
 {% endblock %}
